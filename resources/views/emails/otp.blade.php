@@ -51,11 +51,11 @@
     </style>
 </head>
     <div class="container">
-        <div class="logo">Sapa-Trantib</div>
+        <div class="logo">Sapa-Warga</div>
         <div class="title">KODE OTP ANDA</div>
         <div class="otp-code">{{ $otpCode }}</div>
         <div class="footer">
-            Jika anda merasa tidak pernah membuat akun untuk Sapa-Trantib, mohon abaikan pesan ini.
+            Jika anda merasa tidak pernah membuat akun untuk Sapa-Warga, mohon abaikan pesan ini.
         </div>
     </div>
 </html>

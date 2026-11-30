@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sapa-Trantib</title>
+    <title>Sapa-Warga</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-[#152a20] text-gray-100 antialiased">
@@ -149,7 +149,7 @@
 
             <nav class="bg-[#1a3326] border-b border-[#2d4a3a] px-6 py-4 flex items-center justify-between z-10 flex-shrink-0">
                 <div class="flex items-center gap-3">
-                    <span class="text-2xl font-serif italic text-white tracking-tight">Sapa-Trantib</span>
+                    <span class="text-2xl font-serif italic text-white tracking-tight">Sapa-Warga</span>
                 </div>
 
                 <div class="flex items-center gap-4">
