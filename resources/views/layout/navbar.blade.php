@@ -27,7 +27,7 @@
 
 <nav class="bg-[#1a3326] border-b border-[#2d4a3a] px-6 py-4 flex items-center justify-between z-20 sticky top-0">
     <div class="flex items-center gap-3">
-        <span class="text-2xl font-serif italic text-white tracking-tight">Sapa-Trantib</span>
+        <span class="text-2xl font-serif italic text-white tracking-tight">Sapa-Warga</span>
     </div>
 
     <div class="flex items-center gap-4">
