@@ -37,9 +37,9 @@ class StatRepsController extends Controller
         $rtTotal = 0;
 
         if ($selectedMonth) {
-            $rtIncidents = Reps::join('rts', 'rts.rt_number', '=', 'reps.reporter_rt')
+            $rtIncidents = Reps::join('rts', 'rts.rt_number', '=', 'reports.reporter_rt')
                 ->select('rts.rt_number', 'rts.head_name', DB::raw('COUNT(*) as total'))
-                ->whereRaw("DATE_FORMAT(reps.submitted_at, '%Y-%m') = ?", [$selectedMonth])
+                ->whereRaw("DATE_FORMAT(reports.submitted_at, '%Y-%m') = ?", [$selectedMonth])
                 ->groupBy('rts.rt_number', 'rts.head_name')
                 ->orderByDesc('total')
                 ->get();
