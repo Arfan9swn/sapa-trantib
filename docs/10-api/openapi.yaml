@@ -1,0 +1,1661 @@
+openapi: 3.1.0
+info:
+  title: Sapa-Trantib API
+  version: 1.0.0
+  description: |
+    JSON surface of the Sapa-Trantib Laravel application. Two route sources:
+
+    - `routes/api.php` — stateless OTP endpoints (`api` middleware group with
+      `throttle:api`, `SubstituteBindings`).
+    - `routes/web.php` — `Route::prefix('api')` JSON resources
+      (`api.users`, `api.cats`, `api.s-cats`, `api.reps`, `api.rep-media`,
+      `api.rep-comments`, `api.rep-activity`, `api.subcategories`) served in the
+      `web` middleware group. **No auth middleware (`auth`, Sanctum, etc.) is
+      applied to any endpoint in the code; all `/api/*` resources are
+      unauthenticated as shipped.**
+
+    JSON error rendering is active for `api/*` paths and `Accept:
+    application/json` requests (bootstrap/app.php `withExceptions`).
+    Base URL: APP_URL (http://localhost:8000 locally).
+
+    Status codes reflect what the code can return: 200/201 from controller
+    returns, 422 from inline validation, 404 from implicit route model binding
+    failures (rendered as JSON for `api/*`), 500 from uncaught exceptions.
+    401/403/409/429 are defined as reusable responses for completeness but are
+    not enforced by any middleware in the current code.
+servers:
+  - url: http://localhost:8000
+    description: Local development server (APP_URL)
+
+paths:
+  /api/otp/request:
+    post:
+      tags:
+        - OTP
+      summary: Request a 6-digit OTP verification code by email
+      description: |
+        Stateless endpoint in routes/api.php. Creates (or refreshes) an
+        `email_verifications` row (code valid 10 minutes), sends `OtpMail`,
+        and returns the code in the JSON body. Rate limited by `throttle:api`.
+      operationId: otpRequest
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+            example:
+              email: admin@example.com
+      responses:
+        '200':
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtpResponse'
+              example:
+                message: Kode OTP telah dikirim ke email Anda
+                email: admin@example.com
+                otp_code: "123456"
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/otp/verify:
+    post:
+      tags:
+        - OTP
+      summary: Verify a 6-digit OTP code
+      description: |
+        Stateless endpoint in routes/api.php. Looks up `email_verifications`
+        where code matches, `used_at` is null, and `expires_at` is in the
+        future. Marks the code used, then looks up the user by email. Returns
+        200 with `user_id` on success; 422 with `{"message": "..."}` (no
+        `errors` key) on invalid/expired code or unknown email.
+      operationId: otpVerify
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+            example:
+              email: admin@example.com
+              otp_code: "123456"
+      responses:
+        '200':
+          description: OTP verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtpVerifyResponse'
+              example:
+                message: Kode OTP telah diverifikasi. Silakan tunggu super admin menyetujui akun Anda.
+                user_id: 4
+        '422':
+          description: Invalid/expired code or unknown email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                message: Kode OTP tidak valid atau sudah kadaluarsa.
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/users:
+    get:
+      tags:
+        - Users
+      summary: List all users
+      description: JSON resource route defined in routes/web.php
+        (`Route::prefix('api')`). No authentication enforced in code.
+      operationId: usersIndex
+      security: []
+      responses:
+        '200':
+          description: Array of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+              example:
+                - user_id: 1
+                  username: superadmin
+                  email: super@example.com
+                  role: super_admin
+                  email_verified_at: null
+                  user_type: warga
+                  user_type_color: "#6366f1"
+                  full_name: null
+                  phone_number: null
+                  created_at: "2026-10-25T00:00:00Z"
+                  updated_at: "2026-10-25T00:00:00Z"
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    post:
+      tags:
+        - Users
+      summary: Create a user
+      description: JSON resource route in routes/web.php. Password is hashed
+        before insert. No authentication enforced in code.
+      operationId: usersStore
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+            example:
+              username: newadmin
+              email: new@example.com
+              password_hash: secret123
+              role: admin
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/users/{user}:
+    get:
+      tags:
+        - Users
+      summary: Get a user
+      description: |
+        Implicit route model binding on `User` (default key `id`; PK is
+        `user_id` — binding may fail, see 16-known-issues.md).
+      operationId: usersShow
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: User object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    put:
+      tags:
+        - Users
+      summary: Update a user
+      description: Replaces user fields; `password_hash` is hashed when
+        present. Partial update allowed (`sometimes` rules).
+      operationId: usersUpdate
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    delete:
+      tags:
+        - Users
+      summary: Delete a user
+      operationId: usersDestroy
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Deletion message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: Pengguna berhasil dihapus
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/cats:
+    get:
+      tags:
+        - Categories
+      summary: List categories with subcategories and reports
+      operationId: catsIndex
+      security: []
+      responses:
+        '200':
+          description: Array of categories (eager-loaded)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cat'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    post:
+      tags:
+        - Categories
+      summary: Create a category
+      operationId: catsStore
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatCreateRequest'
+      responses:
+        '201':
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cat'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/cats/{cat}:
+    get:
+      tags:
+        - Categories
+      summary: Get a category
+      operationId: catsShow
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CatId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cat'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    put:
+      tags:
+        - Categories
+      summary: Update a category
+      operationId: catsUpdate
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CatId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatUpdateRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cat'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    delete:
+      tags:
+        - Categories
+      summary: Delete a category (cascades to sub_categories)
+      operationId: catsDestroy
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CatId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: Kategori berhasil dihapus
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/s-cats:
+    get:
+      tags:
+        - SubCategories
+      summary: List subcategories with category and reports
+      operationId: subCatsIndex
+      security: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubCat'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    post:
+      tags:
+        - SubCategories
+      summary: Create a subcategory
+      operationId: subCatsStore
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubCatCreateRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubCat'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/s-cats/{s_cat}:
+    get:
+      tags:
+        - SubCategories
+      summary: Get a subcategory
+      operationId: subCatsShow
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/SubCatId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubCat'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    put:
+      tags:
+        - SubCategories
+      summary: Update a subcategory
+      operationId: subCatsUpdate
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/SubCatId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubCatUpdateRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubCat'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    delete:
+      tags:
+        - SubCategories
+      summary: Delete a subcategory
+      operationId: subCatsDestroy
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/SubCatId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: Sub kategori berhasil dihapus
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/reps:
+    get:
+      tags:
+        - Reports
+      summary: List all reports with relations
+      operationId: repsIndex
+      security: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reps'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    post:
+      tags:
+        - Reports
+      summary: Create a report
+      description: |
+        Sets resolved_at when status is resolved. No `submitted_at` in
+        validation — column is NOT NULL in the table; controller does not set
+        it (see 16-known-issues.md).
+      operationId: repsStore
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepsCreateRequest'
+            example:
+              reference_code: LAP-2026-001
+              title: Banjir di jalan raya
+              description: Air huma hingga setengah meter
+              category_id: 1
+              sub_category_id: 2
+              status: pending
+              reporter_name: Budi Santoso
+              reporter_phone_number: "081234567890"
+              reporter_location: Desa Sapa, RT 03
+              reporter_rt: 3
+              latitude: -6.123456
+              longitude: 106.789012
+              boosts: 0
+              assigned_to: null
+              submitted_at: "2026-10-25T08:00:00Z"
+      responses:
+        '201':
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reps'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/reps/{rep}:
+    get:
+      tags:
+        - Reports
+      summary: Get a report with relations
+      operationId: repsShow
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ReportId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reps'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    put:
+      tags:
+        - Reports
+      summary: Update a report (partial)
+      operationId: repsUpdate
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ReportId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepsUpdateRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reps'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    delete:
+      tags:
+        - Reports
+      summary: Delete a report (cascades media/comments/activity)
+      operationId: repsDestroy
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ReportId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: Laporan berhasil dihapus
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/rep-media:
+    get:
+      tags:
+        - Media
+      summary: List report media
+      operationId: mediaIndex
+      security: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RepsMedia'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    post:
+      tags:
+        - Media
+      summary: Upload media for a report (multipart)
+      description: |
+        File stored on `public` disk under `media/` (max 10MB). Accepts
+        multipart/form-data; `file` is the uploaded file.
+      operationId: mediaStore
+      security: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [report_id, file]
+              properties:
+                report_id:
+                  type: integer
+                  description: Existing reports.report_id
+                file:
+                  type: string
+                  format: binary
+                  description: Uploaded file (max 10240 kB)
+                media_type:
+                  type: string
+                  maxLength: 20
+                uploaded_at:
+                  type: string
+                  format: date-time
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepsMedia'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/rep-media/{rep_medium}:
+    get:
+      tags:
+        - Media
+      summary: Get media
+      operationId: mediaShow
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/MediaId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepsMedia'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    put:
+      tags:
+        - Media
+      summary: Update media (replace file optionally)
+      operationId: mediaUpdate
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/MediaId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                report_id:
+                  type: integer
+                file:
+                  type: string
+                  format: binary
+                media_type:
+                  type: string
+                  maxLength: 20
+                uploaded_at:
+                  type: string
+                  format: date-time
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepsMedia'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    delete:
+      tags:
+        - Media
+      summary: Delete media (removes file from storage)
+      operationId: mediaDestroy
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/MediaId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: Media berhasil dihapus
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/rep-comments:
+    get:
+      tags:
+        - Comments
+      summary: List report comments
+      operationId: commentsIndex
+      security: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RepsComment'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    post:
+      tags:
+        - Comments
+      summary: Create a comment
+      operationId: commentsStore
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepsCommentCreateRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepsComment'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/rep-comments/{rep_comment}:
+    get:
+      tags:
+        - Comments
+      summary: Get a comment
+      operationId: commentsShow
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepsComment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    put:
+      tags:
+        - Comments
+      summary: Update a comment
+      operationId: commentsUpdate
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepsCommentUpdateRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepsComment'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    delete:
+      tags:
+        - Comments
+      summary: Delete a comment
+      operationId: commentsDestroy
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CommentId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: Komentar berhasil dihapus
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/rep-activity:
+    get:
+      tags:
+        - Activity
+      summary: List report activity logs
+      operationId: activityIndex
+      security: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RepsActivity'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    post:
+      tags:
+        - Activity
+      summary: Create an activity record
+      operationId: activityStore
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepsActivityCreateRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepsActivity'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/rep-activity/{rep_activity}:
+    get:
+      tags:
+        - Activity
+      summary: Get an activity record
+      operationId: activityShow
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ActivityId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepsActivity'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    put:
+      tags:
+        - Activity
+      summary: Update an activity record
+      operationId: activityUpdate
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ActivityId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepsActivityUpdateRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepsActivity'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+    delete:
+      tags:
+        - Activity
+      summary: Delete an activity record
+      operationId: activityDestroy
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ActivityId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                message: Aktivitas berhasil dihapus
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/subcategories:
+    get:
+      tags:
+        - SubCategories
+      summary: Subcategories for a category (AJAX endpoint used by views)
+      description: |
+        Used by `ReportsController@getSubCategories`; returns
+        `SubCat::where('category_id', ...)->get()` as JSON.
+      operationId: getSubCategories
+      security: []
+      parameters:
+        - name: category_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubCat'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+components:
+  parameters:
+    UserId:
+      name: user
+      in: path
+      required: true
+      schema:
+        type: integer
+      example: 1
+    CatId:
+      name: cat
+      in: path
+      required: true
+      schema:
+        type: integer
+      example: 1
+    SubCatId:
+      name: s_cat
+      in: path
+      required: true
+      schema:
+        type: integer
+      example: 1
+    ReportId:
+      name: rep
+      in: path
+      required: true
+      schema:
+        type: integer
+      example: 1
+    MediaId:
+      name: rep_medium
+      in: path
+      required: true
+      schema:
+        type: integer
+      example: 1
+    CommentId:
+      name: rep_comment
+      in: path
+      required: true
+      schema:
+        type: integer
+      example: 1
+    ActivityId:
+      name: rep_activity
+      in: path
+      required: true
+      schema:
+        type: integer
+      example: 1
+  schemas:
+    User:
+      type: object
+      description: |
+        Returned by UserController (Eloquent attributes; `password_hash` is
+        hidden by the model).
+      properties:
+        user_id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [super_admin, admin, warga]
+        email_verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        user_type:
+          type: string
+        user_type_color:
+          type: string
+        full_name:
+          type: string
+          nullable: true
+        phone_number:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      example:
+        user_id: 1
+        username: superadmin
+        email: super@example.com
+        role: super_admin
+        email_verified_at: null
+        user_type: warga
+        user_type_color: "#6366f1"
+        full_name: null
+        phone_number: null
+
+    UserCreateRequest:
+      type: object
+      required: [username, email, password_hash]
+      properties:
+        username:
+          type: string
+          maxLength: 50
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password_hash:
+          type: string
+          description: Hashed by controller before insert
+        role:
+          type: string
+          enum: [super_admin, admin]
+          nullable: true
+        user_type:
+          type: string
+          nullable: true
+        user_type_color:
+          type: string
+          nullable: true
+
+    UserUpdateRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          maxLength: 50
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password_hash:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, admin]
+          nullable: true
+        user_type:
+          type: string
+          nullable: true
+        user_type_color:
+          type: string
+          nullable: true
+
+    Cat:
+      type: object
+      properties:
+        category_id:
+          type: integer
+        name:
+          type: string
+          maxLength: 50
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        sub_categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubCat'
+        reports:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reps'
+
+    CatCreateRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 50
+        sub_categories:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+          nullable: true
+
+    CatUpdateRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 50
+
+    SubCat:
+      type: object
+      properties:
+        sub_category_id:
+          type: integer
+        category_id:
+          type: integer
+        name:
+          type: string
+          maxLength: 100
+        category:
+          $ref: '#/components/schemas/Cat'
+        reports:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reps'
+
+    SubCatCreateRequest:
+      type: object
+      required: [category_id, name]
+      properties:
+        category_id:
+          type: integer
+        name:
+          type: string
+          maxLength: 100
+
+    SubCatUpdateRequest:
+      type: object
+      properties:
+        category_id:
+          type: integer
+        name:
+          type: string
+          maxLength: 100
+
+    Reps:
+      type: object
+      properties:
+        report_id:
+          type: integer
+        reference_code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+        category_id:
+          type: integer
+        sub_category_id:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [pending, resolved, rejected]
+        reporter_name:
+          type: string
+          maxLength: 100
+        reporter_phone_number:
+          type: string
+          maxLength: 20
+          nullable: true
+        reporter_location:
+          type: string
+          nullable: true
+        reporter_rt:
+          type: integer
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        boosts:
+          type: integer
+        assigned_to:
+          type: integer
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolution_note:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        category:
+          $ref: '#/components/schemas/Cat'
+        sub_category:
+          $ref: '#/components/schemas/SubCat'
+        assigned_user:
+          $ref: '#/components/schemas/User'
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepsMedia'
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepsComment'
+        activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepsActivity'
+      example:
+        report_id: 7
+        reference_code: LAP-2026-001
+        title: Banjir di jalan raya
+        status: pending
+
+    RepsCreateRequest:
+      type: object
+      required: [reference_code, title, description, category_id, sub_category_id,
+        reporter_name, reporter_location, reporter_rt, submitted_at]
+      properties:
+        reference_code:
+          type: string
+          maxLength: 12
+        title:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+        category_id:
+          type: integer
+        sub_category_id:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [pending, resolved, rejected]
+        reporter_name:
+          type: string
+          maxLength: 100
+        reporter_phone_number:
+          type: string
+          maxLength: 20
+          nullable: true
+        reporter_location:
+          type: string
+        reporter_rt:
+          type: integer
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        boosts:
+          type: integer
+          nullable: true
+        assigned_to:
+          type: integer
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolution_note:
+          type: string
+          nullable: true
+
+    RepsUpdateRequest:
+      type: object
+      properties:
+        reference_code:
+          type: string
+          maxLength: 12
+        title:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+        category_id:
+          type: integer
+        sub_category_id:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [pending, resolved, rejected]
+        reporter_name:
+          type: string
+          maxLength: 100
+        reporter_phone_number:
+          type: string
+          maxLength: 20
+          nullable: true
+        reporter_location:
+          type: string
+          nullable: true
+        reporter_rt:
+          type: integer
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        boosts:
+          type: integer
+          nullable: true
+        assigned_to:
+          type: integer
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolution_note:
+          type: string
+          nullable: true
+
+    RepsMedia:
+      type: object
+      properties:
+        media_id:
+          type: integer
+        report_id:
+          type: integer
+        media_url:
+          type: string
+        media_type:
+          type: string
+          maxLength: 20
+        uploaded_at:
+          type: string
+          format: date-time
+        report:
+          $ref: '#/components/schemas/Reps'
+
+    RepsComment:
+      type: object
+      properties:
+        comment_id:
+          type: integer
+        report_id:
+          type: integer
+        user_id:
+          type: integer
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        report:
+          $ref: '#/components/schemas/Reps'
+        user:
+          $ref: '#/components/schemas/User'
+
+    RepsCommentCreateRequest:
+      type: object
+      required: [report_id, body, created_at]
+      properties:
+        report_id:
+          type: integer
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    RepsCommentUpdateRequest:
+      type: object
+      properties:
+        report_id:
+          type: integer
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    RepsActivity:
+      type: object
+      properties:
+        activity_id:
+          type: integer
+        report_id:
+          type: integer
+        user_id:
+          type: integer
+          nullable: true
+        action:
+          type: string
+          maxLength: 50
+        old_value:
+          type: string
+          nullable: true
+        new_value:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        report:
+          $ref: '#/components/schemas/Reps'
+        user:
+          $ref: '#/components/schemas/User'
+
+    RepsActivityCreateRequest:
+      type: object
+      required: [report_id, action, created_at]
+      properties:
+        report_id:
+          type: integer
+        user_id:
+          type: integer
+          nullable: true
+        action:
+          type: string
+          maxLength: 50
+        old_value:
+          type: string
+          nullable: true
+        new_value:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    RepsActivityUpdateRequest:
+      type: object
+      properties:
+        report_id:
+          type: integer
+        user_id:
+          type: integer
+          nullable: true
+        action:
+          type: string
+          maxLength: 50
+        old_value:
+          type: string
+          nullable: true
+        new_value:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    OtpRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+
+    OtpVerify:
+      type: object
+      required: [email, otp_code]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        otp_code:
+          type: string
+          maxLength: 6
+          minLength: 6
+          pattern: "^\\d{6}$"
+
+    OtpResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        email:
+          type: string
+        otp_code:
+          type: string
+          description: Returned in plain text by the endpoint
+
+    OtpVerifyResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        user_id:
+          type: integer
+
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+
+  responses:
+    ValidationError:
+      description: |
+        Validation error (Laravel default envelope for 422):
+        {"message": "The given data was invalid.", "errors": { "<field>": ["..."] }}
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                default: The given data was invalid.
+              errors:
+                type: object
+                description: Field => array of messages
+            example:
+              message: The given data was invalid.
+              errors:
+                email:
+                  - The email field is required.
+    Unauthorized:
+      description: |
+        Unauthenticated. Defined for completeness — no `auth` middleware is
+        applied to any route in the code, so 401 is not returned as shipped.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Unauthenticated.
+    NotFound:
+      description: |
+        Not found. Route model binding failures (implicit binding on non-`id`
+        primary keys) surface as 404 and are rendered as JSON for `api/*`
+        paths.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: No query results for model [App\Models\User].
+    TooManyRequests:
+      description: |
+        Rate limited. Only `routes/api.php` endpoints are in the `api`
+        middleware group with `throttle:api`; `/api/*` resource routes in
+        routes/web.php have no throttle.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Too many attempts, please try again later.
+    ServerError:
+      description: Uncaught exception (debug shows stack in dev)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Server error.
+
