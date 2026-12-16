@@ -34,8 +34,8 @@ items are marked `[UNCLEAR]` and listed in [16-known-issues.md](./16-known-issue
 
 ## Coverage (at time of writing)
 
-- Web routes: documented 65/65 (UI + form routes from routes/web.php)
-- JSON API endpoints: documented 43/43 (39 `/api/*` resources + 2 `/otp/*` in routes/api.php + `/api/subcategories`)
+- Web routes: documented 67/67 (UI + form routes from routes/web.php)
+- JSON API endpoints: documented 43/43 (41 `/api/*` resources in routes/web.php + 2 `/otp/*` in routes/api.php)
 - Controllers: documented 17/17 (incl. abstract base)
 - Models: documented 11/11
 - DB tables: documented 16/16
