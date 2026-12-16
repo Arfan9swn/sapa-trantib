@@ -1,1 +1,0 @@
-<?php echo e($otpCode); ?><?php /**PATH C:\Users\rplsm\Downloads\sapa-trantib\resources\views\email-otp.blade.php ENDPATH**/ ?>
