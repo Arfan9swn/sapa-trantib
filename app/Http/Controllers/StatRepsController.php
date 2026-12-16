@@ -5,84 +5,74 @@ namespace App\Http\Controllers;
 use App\Models\Reps;
 use App\Models\Cat;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StatRepsController extends Controller
 {
     /**
-     * Show the statistics page with per-day report charts.
+     * Show the statistics page with a pie chart (incidents per RT) and a line
+     * chart (daily incidents within the selected month).
      *
-     * The data is grouped per-day based on the submitted_at date. Every time
-     * the day changes (tomorrow), the date continues to the next day.
+     * Only months that actually have incidents are selectable.
      *
      * @return \Illuminate\View\View
      */
-    public function index()
+    public function index(Request $request)
     {
-        // All categories used for the stacked column chart legend.
         $categories = Cat::orderBy('name')->get();
 
-        // --- Line chart data: total reports per day ---
-        $reportsPerDay = Reps::selectRaw('DATE(submitted_at) as date, COUNT(*) as total')
-            ->groupBy('date')
-            ->orderBy('date', 'asc')
-            ->get()
-            ->keyBy('date');
+        // Bulan-bulan yang memiliki minimal satu laporan (hanya yang tersedia).
+        $availableMonths = Reps::selectRaw('DATE_FORMAT(submitted_at, "%Y-%m") as month')
+            ->whereNotNull('submitted_at')
+            ->groupBy('month')
+            ->orderByDesc('month')
+            ->pluck('month');
 
-        // --- Stacked column chart data: reports per day per category ---
-        $reportsPerDayPerCategory = Reps::selectRaw('DATE(submitted_at) as date, category_id, COUNT(*) as total')
-            ->groupBy('date', 'category_id')
-            ->orderBy('date', 'asc')
-            ->get()
-            ->groupBy('date');
+        $selectedMonth = $request->input('month', $availableMonths->first() ?? null);
 
-        // Build a continuous date range from the first to the last report date
-        // so the timeline keeps moving to the next day even when a day has no reports.
+        // --- Pie chart: jumlah insiden per RT (hanya RT yang punya insiden) ---
+        $rtLabels = [];
+        $rtData = [];
+        $rtTotal = 0;
+
+        if ($selectedMonth) {
+            $rtIncidents = Reps::join('rts', 'rts.rt_number', '=', 'reps.reporter_rt')
+                ->select('rts.rt_number', 'rts.head_name', DB::raw('COUNT(*) as total'))
+                ->whereRaw("DATE_FORMAT(reps.submitted_at, '%Y-%m') = ?", [$selectedMonth])
+                ->groupBy('rts.rt_number', 'rts.head_name')
+                ->orderByDesc('total')
+                ->get();
+
+            foreach ($rtIncidents as $rt) {
+                $rtLabels[] = $rt->rt_number . ' - ' . $rt->head_name;
+                $rtData[] = (int) $rt->total;
+                $rtTotal += (int) $rt->total;
+            }
+        }
+
+        // --- Line chart: jumlah insiden per hari dalam bulan yang dipilih ---
         $dates = [];
         $lineData = [];
-        $columnDatasets = [];
-$palette = ['#94a3b8'];
 
-        if ($categories->isNotEmpty() && Reps::count() > 0) {
-            $firstDate = Carbon::parse(Reps::min('submitted_at'))->startOfDay();
-            $lastDate = Carbon::parse(Reps::max('submitted_at'))->startOfDay();
+        if ($selectedMonth) {
+            $start = Carbon::parse($selectedMonth . '-01')->startOfMonth();
+            $end = clone $start->endOfMonth();
 
-            $current = clone $firstDate;
-            while ($current <= $lastDate) {
+            $reportsPerDay = Reps::selectRaw('DATE(submitted_at) as date, COUNT(*) as total')
+                ->whereBetween('submitted_at', [$start, $end])
+                ->groupBy('date')
+                ->orderBy('date', 'asc')
+                ->get()
+                ->keyBy('date');
+
+            $current = clone $start;
+            while ($current <= $end) {
                 $dateKey = $current->format('Y-m-d');
                 $dates[] = $dateKey;
-
-                // Line chart value for this day.
                 $dayReport = $reportsPerDay->get($dateKey);
                 $lineData[] = $dayReport ? (int) $dayReport->total : 0;
-
                 $current->addDay();
-            }
-
-            // Colour palette matching the design (Bencana Alam, Pencemaran, Pembunuhan, ...).
-            $palette = [
-                '#3b82f6', // blue
-                '#22d3ee', // cyan/teal
-                '#ef4444', // red
-                '#f59e0b', // amber
-                '#a855f7', // purple
-                '#10b981', // emerald
-                '#fb923c', // orange
-            ];
-
-            // Build one stacked dataset per category, aligned to the continuous dates.
-            foreach ($categories as $index => $category) {
-                $dataPoints = [];
-                foreach ($dates as $dateKey) {
-                    $dayCategories = $reportsPerDayPerCategory->get($dateKey, collect());
-                    $found = $dayCategories->firstWhere('category_id', $category->category_id);
-                    $dataPoints[] = $found ? (int) $found->total : 0;
-                }
-
-                $columnDatasets[] = [
-                    'label' => $category->name,
-                    'data' => $dataPoints,
-                    'backgroundColor' => $palette[$index % count($palette)],
-                ];
             }
         }
 
@@ -90,11 +80,14 @@ $palette = ['#94a3b8'];
 
         return view('statistics.statistics', compact(
             'totalReports',
+            'availableMonths',
+            'selectedMonth',
+            'rtLabels',
+            'rtData',
+            'rtTotal',
             'dates',
             'lineData',
             'categories',
-            'columnDatasets',
-            'palette'
         ));
     }
 }
