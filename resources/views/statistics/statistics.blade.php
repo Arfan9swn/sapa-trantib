@@ -116,30 +116,25 @@
     </div>
 
 @endsection
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const dates = @json($dates);
-        const lineData = @json($lineData);
-        const columnDatasets = @json($columnDatasets);
-        const palette = @json($palette);
-
-        // Format tanggal untuk sum X: dd.mm.yyyy (seperti desain)
-        const displayDates = dates.map(function (d) {
-            const parts = d.split('-');
-            return parts[2] + '.' + parts[1] + '.' + parts[0];
-        });
+        const palette = [
+            '#3b82f6', '#22d3ee', '#ef4444', '#f59e0b',
+            '#a855f7', '#10b981', '#fb923c', '#8b5cf6', '#ec4899', '#14b8a6'
+        ];
 
         const commonOptions = {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { display: false },
+                legend: {
+                    display: true,
+                    position: 'bottom',
+                    labels: { color: '#c9e3cb', font: { size: 11 }, padding: 16 }
+                },
                 title: { display: false },
                 tooltip: {
-                    mode: 'index',
-                    intersect: false,
                     backgroundColor: 'rgba(21, 42, 32, 0.9)',
                     titleColor: '#fff',
                     bodyColor: '#c9e3cb',
@@ -148,18 +143,60 @@
                     padding: 10,
                 },
             },
-            animation: {
-                duration: 1200,
-                easing: 'easeOutQuart',
-            },
+            animation: { duration: 1200, easing: 'easeOutQuart' },
         };
 
         // =====================================================================
-        // LINE CHART — RT (laporan per hari)
+        // PIE CHART — Insiden per RT
         // =====================================================================
-        const rtCtx = document.getElementById('rtLineChart');
-        if (rtCtx) {
-            new Chart(rtCtx.getContext('2d'), {
+        const pieCtx = document.getElementById('rtPieChart');
+        if (pieCtx) {
+            const rtLabels = @json($rtLabels);
+            const rtData = @json($rtData);
+
+            new Chart(pieCtx.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: rtLabels,
+                    datasets: [{
+                        data: rtData,
+                        backgroundColor: rtLabels.map((_, i) => palette[i % palette.length]),
+                        borderColor: '#152a20',
+                        borderWidth: 2,
+                        hoverOffset: 24,
+                    }]
+                },
+                options: Object.assign({}, commonOptions, {
+                    plugins: Object.assign({}, commonOptions.plugins, {
+                        tooltip: {
+                            callbacks: {
+                                label: function (ctx) {
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const value = ctx.parsed;
+                                    const pct = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return ctx.label + ': ' + value + ' (' + pct + '%)';
+                                }
+                            }
+                        }
+                    })
+                })
+            });
+        }
+
+        // =====================================================================
+        // LINE CHART — Insiden per Hari (bulan terpilih)
+        // =====================================================================
+        const lineCtx = document.getElementById('incidentLineChart');
+        if (lineCtx) {
+            const dates = @json($dates);
+            const lineData = @json($lineData);
+
+            const displayDates = dates.map(function (d) {
+                const parts = d.split('-');
+                return parts[2] + '.' + parts[1];
+            });
+
+            new Chart(lineCtx.getContext('2d'), {
                 type: 'line',
                 data: {
                     labels: displayDates,
@@ -169,8 +206,8 @@
                         borderColor: '#8fd89b',
                         backgroundColor: 'rgba(143, 216, 155, 0.15)',
                         borderWidth: 2.5,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
                         pointBackgroundColor: '#8fd89b',
                         pointBorderColor: '#fff',
                         pointBorderWidth: 2,
@@ -182,57 +219,17 @@
                     scales: {
                         x: {
                             grid: { color: 'rgba(74, 106, 86, 0.3)' },
-                            ticks: { color: '#a6d189', font: { size: 11 } },
+                            ticks: { color: '#a6d189', font: { size: 10 }, maxRotation: 0 },
                         },
                         y: {
                             beginAtZero: true,
                             grid: { color: 'rgba(74, 106, 86, 0.3)' },
-                            ticks: { color: '#a6d189', stepSize: 1, font: { size: 11 } },
-                        }
-                    },
-                })
-            });
-        }
-
-        // =====================================================================
-        // STACKED COLUMN CHART — Kasus (per kategori, tumpang tindih per hari)
-        // =====================================================================
-        const kasusCtx = document.getElementById('kasusColumnChart');
-        if (kasusCtx) {
-            const datasets = columnDatasets.map(function (ds, i) {
-                return {
-                    label: ds.label,
-                    data: ds.data,
-                    backgroundColor: ds.backgroundColor || palette[i % palette.length],
-                    borderWidth: 0,
-                    barPercentage: 0.7,
-                    categoryPercentage: 0.8,
-                };
-            });
-
-            new Chart(kasusCtx.getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: displayDates,
-                    datasets: datasets,
-                },
-                options: Object.assign({}, commonOptions, {
-                    scales: {
-                        x: {
-                            stacked: true,
-                            grid: { color: 'rgba(74, 106, 86, 0.3)' },
-                            ticks: { color: '#a6d189', font: { size: 11 } },
-                        },
-                        y: {
-                            stacked: true,
-                            beginAtZero: true,
-                            grid: { color: 'rgba(74, 106, 86, 0.3)' },
-                            ticks: { color: '#a6d189', stepSize: 1, font: { size: 11 } },
+                            ticks: { color: '#a6d189', stepSize: 1, font: { size: 10 } },
                             title: {
                                 display: true,
                                 text: 'Jumlah laporan',
                                 color: '#a6d189',
-                                font: { size: 12, weight: '600' },
+                                font: { size: 12, weight: '600' }
                             }
                         }
                     },
