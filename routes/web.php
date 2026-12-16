@@ -262,6 +262,7 @@ Route::post('/reports/{report}/comments', function ($report) {
 
 Route::delete('/reports/{report}', [App\Http\Controllers\ReportsController::class, 'destroy'])->name('reports.destroy');
 Route::post('/reports/{report}/status', [App\Http\Controllers\ReportsController::class, 'updateStatus'])->name('reports.status.update');
+Route::get('/peta-insiden', [App\Http\Controllers\ReportsController::class, 'petaInsiden'])->name('peta.insiden');
 
 // ---------------------------------------------------------------------------
 // Statistics

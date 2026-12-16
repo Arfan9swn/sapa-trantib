@@ -74,6 +74,7 @@
                              </div>
                              Statistik
                          </a>
+<a href="{{ route('peta.insiden') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-l-lg {{ request()->routeIs('peta.insiden') ? 'active' : '' }}"><div class="w-6 h-6 bg-[#3d5c4c] rounded-lg flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9 10l3 3m0 0l3-3m-3 3v-6"></path></svg></div>Peta Insiden</a>
                      @else
                          <a href="{{ route('reports.index') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-l-lg {{ request()->routeIs('reports.index') ? 'active' : '' }}">
                              <div class="w-6 h-6 bg-[#3d5c4c] rounded-lg flex items-center justify-center flex-shrink-0">
@@ -100,6 +101,7 @@
                             </div>
                             Data Penduduk Baru
                         </a>
+<a href="{{ route('peta.insiden') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-l-lg {{ request()->routeIs('peta.insiden') ? 'active' : '' }}"><div class="w-6 h-6 bg-[#3d5c4c] rounded-lg flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9 10l3 3m0 0l3-3m-3 3v-6"></path></svg></div>Peta Insiden</a>
                     @endif
                 </nav>
 
