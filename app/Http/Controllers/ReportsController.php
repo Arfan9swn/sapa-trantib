@@ -286,6 +286,17 @@ class ReportsController extends Controller
         return back()->with('success', 'Status laporan berhasil diubah.');
     }
 
+    /** Show the incident map page. */
+    public function petaInsiden()
+    {
+        $reports = Reps::whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->with('category', 'subCategory')
+            ->get();
+
+        return view('reports.peta-insiden', compact('reports'));
+    }
+
     /** Delete a report. */
     public function destroy(Request $request, Reps $report)
     {
