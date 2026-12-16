@@ -1,0 +1,225 @@
+### @baseUrl http://localhost:8000
+
+# ============================================================
+# OTP (routes/api.php — stateless, throttle:api)
+# ============================================================
+
+### Request OTP code
+POST {{baseUrl}}/api/otp/request
+Content-Type: application/json
+
+{
+  "email": "admin@example.com"
+}
+
+### Verify OTP code
+POST {{baseUrl}}/api/otp/verify
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "otp_code": "123456"
+}
+
+# ============================================================
+# Users (api.users — routes/web.php, no auth enforced)
+# ============================================================
+
+### List users
+GET {{baseUrl}}/api/users
+Accept: application/json
+
+### Create user
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "username": "newadmin",
+  "email": "new@example.com",
+  "password_hash": "secret123",
+  "role": "admin"
+}
+
+### Get user
+GET {{baseUrl}}/api/users/1
+Accept: application/json
+
+### Update user
+PUT {{baseUrl}}/api/users/1
+Content-Type: application/json
+
+{
+  "role": "super_admin"
+}
+
+### Delete user
+DELETE {{baseUrl}}/api/users/1
+Accept: application/json
+
+# ============================================================
+# Categories (api.cats)
+# ============================================================
+
+### List categories
+GET {{baseUrl}}/api/cats
+Accept: application/json
+
+### Create category
+POST {{baseUrl}}/api/cats
+Content-Type: application/json
+
+{
+  "name": "Bencana Alam"
+}
+
+### Get category
+GET {{baseUrl}}/api/cats/1
+Accept: application/json
+
+### Update category
+PUT {{baseUrl}}/api/cats/1
+Content-Type: application/json
+
+{
+  "name": "Bencana Alam dan Kebencanaan"
+}
+
+### Delete category
+DELETE {{baseUrl}}/api/cats/1
+Accept: application/json
+
+# ============================================================
+# Subcategories (api.s-cats)
+# ============================================================
+
+### List subcategories
+GET {{baseUrl}}/api/s-cats
+Accept: application/json
+
+### Create subcategory
+POST {{baseUrl}}/api/s-cats
+Content-Type: application/json
+
+{
+  "category_id": 1,
+  "name": "Longsor"
+}
+
+### Get subcategory
+GET {{baseUrl}}/api/s-cats/1
+Accept: application/json
+
+### Filter subcategories by category (AJAX endpoint used by Blade views)
+GET {{baseUrl}}/api/subcategories?category_id=1
+Accept: application/json
+
+# ============================================================
+# Reports (api.reps)
+# ============================================================
+
+### List reports
+GET {{baseUrl}}/api/reps
+Accept: application/json
+
+### Create report
+POST {{baseUrl}}/api/reps
+Content-Type: application/json
+
+{
+  "reference_code": "LAP-2026-001",
+  "title": "Banjir di jalan raya",
+  "description": "Air huma hingga setengah meter di jalan utama.",
+  "category_id": 1,
+  "sub_category_id": 2,
+  "status": "pending",
+  "reporter_name": "Budi Santoso",
+  "reporter_phone_number": "081234567890",
+  "reporter_location": "Desa Sapa, RT 03",
+  "reporter_rt": 3,
+  "latitude": -6.123456,
+  "longitude": 106.789012,
+  "boosts": 0,
+  "assigned_to": null,
+  "submitted_at": "2026-10-25T08:00:00Z"
+}
+
+### Get report
+GET {{baseUrl}}/api/reps/7
+Accept: application/json
+
+### Update report
+PATCH {{baseUrl}}/api/reps/7
+Content-Type: application/json
+
+{
+  "status": "resolved"
+}
+
+### Delete report
+DELETE {{baseUrl}}/api/reps/7
+Accept: application/json
+
+# ============================================================
+# Report media (api.rep-media — multipart upload)
+# ============================================================
+
+### List media
+GET {{baseUrl}}/api/rep-media
+Accept: application/json
+
+### Upload media (multipart/form-data — example body shown schematically)
+POST {{baseUrl}}/api/rep-media
+Content-Type: multipart/form-data
+# report_id=1
+# file=@"/path/to/photo.jpg"
+# media_type=image/jpeg
+
+### Get / update / delete media
+GET {{baseUrl}}/api/rep-media/1
+Accept: application/json
+
+DELETE {{baseUrl}}/api/rep-media/1
+Accept: application/json
+
+# ============================================================
+# Report comments (api.rep-comments)
+# ============================================================
+
+### List comments
+GET {{baseUrl}}/api/rep-comments
+Accept: application/json
+
+### Create comment
+POST {{baseUrl}}/api/rep-comments
+Content-Type: application/json
+
+{
+  "report_id": 7,
+  "body": "Tindak lanjut segera.",
+  "created_at": "2026-10-25T09:00:00Z"
+}
+
+### Delete comment
+DELETE {{baseUrl}}/api/rep-comments/3
+Accept: application/json
+
+# ============================================================
+# Report activity (api.rep-activity)
+# ============================================================
+
+### List activity
+GET {{baseUrl}}/api/rep-activity
+Accept: application/json
+
+### Create activity
+POST {{baseUrl}}/api/rep-activity
+Content-Type: application/json
+
+{
+  "report_id": 7,
+  "user_id": 1,
+  "action": "status_changed",
+  "old_value": "pending",
+  "new_value": "resolved",
+  "created_at": "2026-10-25T10:00:00Z"
+}
