@@ -38,18 +38,17 @@ class HomeController extends Controller
         // Most reported category.
         $topCategory = Issue::select('category', DB::raw('COUNT(*) as count'))
             ->groupBy('category')
-            ->orderByDesc('count')
+            ->orderByRaw('COUNT(*) DESC')
             ->first();
 
         // All categories with counts (for categories overview grid).
         $categories = Issue::select('category', DB::raw('COUNT(*) as count'))
             ->groupBy('category')
-            ->orderByDesc('count')
+            ->orderByRaw('COUNT(*) DESC')
             ->get();
 
-        // Recent reports (eager-load user to avoid N+1).
-        $recentReports = Issue::with('user')
-            ->latest('created_at')
+        // Recent reports (guest-visible, no auth dependency).
+        $recentReports = Issue::latest('created_at')
             ->take(6)
             ->get();
 
