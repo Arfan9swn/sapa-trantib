@@ -12,6 +12,7 @@ use App\Http\Controllers\UserTagController;
 use App\Http\Controllers\OtpController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\StatRepsController;
+use App\Http\Controllers\HomeController;
 use App\Models\SystemLog;
 use App\Models\User;
 use App\Models\Reps;
@@ -22,9 +23,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\OtpMail;
 use App\Http\Controllers\RTController;
 
-Route::get('/', function () {
-    return view('auth.landing-page');
-});
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // ---------------------------------------------------------------------------
 // AUTH — Admin only
