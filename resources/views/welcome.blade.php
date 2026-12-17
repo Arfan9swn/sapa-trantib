@@ -21,10 +21,10 @@
                     <span class="text-xl font-serif italic font-bold text-white tracking-tight">Lapor<span class="text-[#8fd89b]">Warga</span></span>
                 </div>
                 <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
-                    <a href="{{ route('home') }}" class="text-[#8fd89b] hover:text-white transition-colors">Beranda</a>
-                    <a href="#report" class="text-white/80 hover:text-white transition-colors">Laporkan Masalah</a>
-                    <a href="#track" class="text-white/80 hover:text-white transition-colors">Pantau Laporan</a>
-                    <a href="#about" class="text-white/80 hover:text-white transition-colors">Tentang</a>
+                    <a href="#" class="text-[#8fd89b] hover:text-white transition-colors">Beranda</a>
+                    <a href="#cta" class="text-white/80 hover:text-white transition-colors">Laporkan Masalah</a>
+                    <a href="#recent" class="text-white/80 hover:text-white transition-colors">Pantau Laporan</a>
+                    <a href="#how-it-works" class="text-white/80 hover:text-white transition-colors">Tentang</a>
                 </nav>
                 <div class="flex items-center gap-3">
                     <a href="{{ route('warga.login') }}" class="text-white/80 hover:text-white text-sm transition-colors">Masuk</a>
@@ -46,9 +46,6 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div class="grid md:grid-cols-2 gap-10 items-center py-24 md:py-32">
                     <div>
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#4a6a56]/20 border border-[#4a6a56]/40 text-[#8fd89b] text-xs font-semibold uppercase tracking-wider mb-6">
-                            Masyarakat Peduli
-                        </span>
                         <h1 class="text-4xl md:text-6xl font-serif font-bold text-white leading-tight mb-6">
                             Warga Melapor,<br>
                             Pemerintah Tindak Lanjuti.
@@ -57,11 +54,11 @@
                             Laporkan masalah warga di lingkungan Anda—lubang jalan, lampu jalan mati, sampah, atau kerugian air—dan pantau status penanganannya secara langsung.
                         </p>
                         <div class="flex flex-col sm:flex-row gap-4">
-                            <a href="#report" class="inline-flex items-center justify-center gap-2 bg-[#4a6a56] hover:bg-[#3d5c4c] text-white font-medium px-6 py-3 rounded-xl shadow-lg shadow-[#4a6a56]/30 transition-colors">
+                            <a href="#cta" class="inline-flex items-center justify-center gap-2 bg-[#4a6a56] hover:bg-[#3d5c4c] text-white font-medium px-6 py-3 rounded-xl shadow-lg shadow-[#4a6a56]/30 transition-colors">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
                                 Laporkan Masalah
                             </a>
-                            <a href="#track" class="inline-flex items-center justify-center gap-2 border border-[#4a6a56]/50 hover:border-[#4a6a56] hover:text-white text-[#8fd89b] font-medium px-6 py-3 rounded-xl transition-colors">
+                            <a href="#recent" class="inline-flex items-center justify-center gap-2 border border-[#4a6a56]/50 hover:border-[#4a6a56] hover:text-white text-[#8fd89b] font-medium px-6 py-3 rounded-xl transition-colors">
                                 Pantau Laporan
                             </a>
                         </div>
@@ -190,7 +187,7 @@
                         <h2 class="text-3xl md:text-4xl font-serif font-bold text-white">Laporan Terkini</h2>
                         <p class="text-gray-400 text-sm mt-1">Laporan terbaru yang telah masuk ke sistem.</p>
                     </div>
-                    <a href="#report" class="text-sm text-[#8fd89b] hover:text-white underline underline-offset-4 font-medium">Lihat semua laporan</a>
+                    <a href="#recent" class="text-sm text-[#8fd89b] hover:text-white underline underline-offset-4 font-medium">Lihat semua laporan</a>
                 </div>
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @forelse($recentReports ?? collect() as $report)
@@ -225,7 +222,7 @@
                             </div>
                                 <p class="text-lg text-white font-medium">Belum ada laporan</p>
                                 <p class="text-sm text-gray-400 mt-1">Jadilah yang pertama melaporkan masalah di wilayah Anda.</p>
-                            <a href="#report" class="mt-4 inline-block text-[#8fd89b] hover:text-white font-medium underline underline-offset-4">Buat Laporan Pertama</a>
+                            <a href="#cta" class="mt-4 inline-block text-[#8fd89b] hover:text-white font-medium underline underline-offset-4">Buat Laporan Pertama</a>
                         </div>
                     @endforelse
                 </div>
@@ -280,7 +277,7 @@
                     <p class="text-gray-300 text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
                         Masukan Anda membantu memperbaiki lingkungan. Buat laporan sekarang dan pantau progresnya hingga selesai.
                     </p>
-                    <a href="#report" class="inline-flex items-center justify-center gap-2 bg-[#4a6a56] hover:bg-[#3d5c4c] text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-[#4a6a56]/30 transition-colors inline-block">
+                    <a href="#cta" class="inline-flex items-center justify-center gap-2 bg-[#4a6a56] hover:bg-[#3d5c4c] text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-[#4a6a56]/30 transition-colors inline-block">
                         Buat Laporan Sekarang
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
                     </a>
@@ -308,15 +305,15 @@
                     <div>
                         <h4 class="text-white font-bold mb-4">Produk</h4>
                         <ul class="space-y-2 text-sm text-gray-400">
-                            <li><a href="#report" class="hover:text-white transition-colors">Laporkan Masalah</a></li>
-                            <li><a href="#track" class="hover:text-white transition-colors">Pantau Laporan</a></li>
+                            <li><a href="#cta" class="hover:text-white transition-colors">Laporkan Masalah</a></li>
+                            <li><a href="#recent" class="hover:text-white transition-colors">Pantau Laporan</a></li>
                             <li><a href="#categories" class="hover:text-white transition-colors">Kategori</a></li>
                         </ul>
                     </div>
                     <div>
                         <h4 class="text-white font-bold mb-4">Bantuan</h4>
                         <ul class="space-y-2 text-sm text-gray-400">
-                            <li><a href="#about" class="hover:text-white transition-colors">Tentang Kami</a></li>
+                            <li><a href="#how-it-works" class="hover:text-white transition-colors">Tentang Kami</a></li>
                             <li><a href="#" class="hover:text-white transition-colors">Pusat Bantuan</a></li>
                             <li><a href="#" class="hover:text-white transition-colors">Kontak</a></li>
                         </ul>
