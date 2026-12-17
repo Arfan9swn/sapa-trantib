@@ -67,7 +67,7 @@
                         </div>
                     </div>
                     <div class="bg-[#1a3326]/60 border border-[#2d4a3a] rounded-2xl p-6 backdrop-blur-sm">
-                        <div class="flex items-center gap-3 mb-4">
+                        <div class="flex items-center gap-3 mb-6">
                             <div class="w-10 h-10 rounded-lg bg-[#4a6a56]/20 flex items-center justify-center text-[#8fd89b]">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                             </div>
@@ -76,7 +76,7 @@
                                 <p class="text-3xl font-bold text-white">{{ number_format($totalIssues ?? 0) }} laporan</p>
                             </div>
                         </div>
-                        <div class="flex gap-4">
+                        <div class="flex gap-6">
                             <div>
                                 <p class="text-xs text-gray-400 uppercase tracking-wider font-medium">Terselesaikan</p>
                                 <p class="text-xl font-bold text-[#34d399]">{{ number_format($resolvedIssues ?? 0) }}</p>
@@ -96,7 +96,7 @@
              ========================================= -->
         <section id="how-it-works" class="py-20 bg-[#152a20]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center mb-16">
+                <div class="text-center mb-12">
                     <h2 class="text-3xl md:text-4xl font-serif font-bold text-white mb-4">Cara Kerja</h2>
                     <p class="text-gray-400">Laporan Anda diproses melalui langkah sederhana dan transparan.</p>
                 </div>
@@ -185,7 +185,7 @@
              ========================================= -->
         <section id="recent" class="py-20 bg-[#152a20]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
                     <div>
                         <h2 class="text-3xl md:text-4xl font-serif font-bold text-white">Laporan Terkini</h2>
                         <p class="text-gray-400 text-sm mt-1">Laporan terbaru yang telah masuk ke sistem.</p>
@@ -194,7 +194,7 @@
                 </div>
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @forelse($recentReports ?? collect() as $report)
-                        <article class="bg-[#1a3326]/60 border border-[#2d4a3a] rounded-2xl p-5 hover:border-[#4a6a56]/50 transition-colors">
+                        <article class="bg-[#1a3326]/60 border border-[#2d4a3a] rounded-2xl p-6 hover:border-[#4a6a56]/50 transition-colors">
                             <div class="flex justify-between items-start mb-3">
                                 <span class="text-xs font-bold tracking-wide uppercase
                                     @php
