@@ -3,14 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Cast;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 #[Fillable(['actor_user_id', 'action', 'entity_type', 'entity_id', 'details', 'ip_address', 'user_agent'])]
-#[Cast('details' => 'array')]
 class SystemLog extends Model
 {
     use HasFactory;
@@ -20,6 +18,18 @@ class SystemLog extends Model
     protected $table = 'system_logs';
 
     public $timestamps = true;
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'details' => 'array',
+        ];
+    }
 
     /**
      * Catat satu peristiwa sistem ke dalam system_logs.
