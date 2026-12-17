@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::table('reports', function (Blueprint $table) {
             // Jika sebelumnya integer biasa, gunakan integer()->nullable()->change()
             // Jika sebelumnya unsignedBigInteger / foreignId, sesuaikan seperti di bawah:
-            $table->unsignedBigInteger('sub_category_id')->nullable()->change();
+            $table->unsignedInteger('sub_category_id')->nullable()->change();
         });
     }
 
