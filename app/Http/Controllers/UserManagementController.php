@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SystemLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -90,6 +91,14 @@ class UserManagementController extends Controller
             'user_type_color' => $validated['user_type_color'] ?? '#6366f1',
             'email_verified_at' => now(),
         ]);
+
+        SystemLog::record(
+            'account_created',
+            'users',
+            $user->user_id,
+            ['role' => $user->role, 'created_by' => session('auth_user_id')],
+            session('auth_user_id')
+        );
 
         return redirect()->route('admin-users.show', $user->user_id)
             ->with('success', 'Pengguna berhasil dibuat.');

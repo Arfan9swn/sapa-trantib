@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\RepsComment;
+use App\Models\SystemLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -22,6 +23,14 @@ class RepsCommentController extends Controller
         ]);
 
         $comment = RepsComment::create($validated);
+
+        SystemLog::record(
+            'comment_created',
+            'report_comments',
+            $comment->comment_id,
+            ['report_id' => $comment->report_id, 'user_id' => $comment->user_id, 'created_by' => session('auth_user_id')],
+            session('auth_user_id')
+        );
 
         return response()->json($comment->load('report'), 201);
     }

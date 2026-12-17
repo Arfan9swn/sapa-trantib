@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\OtpMail;
+use App\Models\SystemLog;
 use App\Models\OtpVerification;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -25,12 +26,20 @@ class OtpController extends Controller
             ->whereNull('used_at')
             ->update(['used_at' => now()]);
 
-        OtpVerification::create([
+        $otp = OtpVerification::create([
             'email'      => $email,
             'otp_code'   => $otpCode,
             'expires_at' => $expiresAt,
             'created_at' => now(),
         ]);
+
+        SystemLog::record(
+            'otp_sent',
+            'otp_verifications',
+            $otp->otp_id,
+            ['email' => $email],
+            null
+        );
 
         try {
             Mail::to($email)->send(new OtpMail($email, $otpCode));
