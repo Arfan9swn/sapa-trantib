@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Reps;
+use App\Models\SystemLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -37,6 +38,14 @@ class RepsController extends Controller
         ]);
 
         $rep = Reps::create($validated);
+
+        SystemLog::record(
+            'report_created',
+            'reports',
+            $rep->report_id,
+            ['reference_code' => $rep->reference_code, 'title' => $rep->title, 'category_id' => $rep->category_id],
+            session('auth_user_id')
+        );
 
         return response()->json($rep->load('category', 'subCategory', 'assignedUser'), 201);
     }

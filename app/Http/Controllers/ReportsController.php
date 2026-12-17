@@ -7,6 +7,7 @@ use App\Models\NewResidenceReport;
 use App\Models\Reps;
 use App\Models\RepsMedia;
 use App\Models\SubCat;
+use App\Models\SystemLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -70,6 +71,14 @@ class ReportsController extends Controller
 
         $report = Reps::create($validated);
 
+        SystemLog::record(
+            'report_created',
+            'reports',
+            $report->report_id,
+            ['title' => $report->title, 'reporter_name' => $report->reporter_name, 'created_by' => session('auth_user_id')],
+            session('auth_user_id')
+        );
+
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('reports', 'public');
             RepsMedia::create([
@@ -131,6 +140,14 @@ class ReportsController extends Controller
         try {
             $report = Reps::create($validated);
 
+            SystemLog::record(
+                'report_created',
+                'reports',
+                $report->report_id,
+                ['title' => $report->title, 'reporter_name' => $report->reporter_name, 'created_by' => session('auth_user_id')],
+                session('auth_user_id')
+            );
+
             if ($request->hasFile('image')) {
                 $path = $request->file('image')->store('reports', 'public');
                 RepsMedia::create([
@@ -189,6 +206,14 @@ class ReportsController extends Controller
                 'alamat'         => $validated['alamat'],
                 'status'         => 'pending',
             ]);
+
+            SystemLog::record(
+                'new_residence_report_created',
+                'new_residence_reports',
+                $report->new_residence_id,
+                ['nama' => $report->nama, 'nik' => $report->nik, 'created_by' => session('auth_user_id')],
+                session('auth_user_id')
+            );
 
             return redirect()->route('warga.reports.new-residence.index')
                 ->with('success', 'Laporan penduduk baru berhasil dibuat.');
