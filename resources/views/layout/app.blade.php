@@ -15,7 +15,7 @@
             <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/50 z-20 hidden transition-opacity duration-300"></div>
 
             <!-- SIDEBAR -->
-            <aside id="sidebar" class="w-64 bg-[#2d4a3a] border-r border-[#4a6a56] flex flex-col flex-shrink-0 z-30 fixed inset-y-0 left-0 -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out md:static h-full shadow-2xl">
+            <aside id="sidebar" class="w-64 bg-[#1a3326] border-r border-[#2d4a3a] flex flex-col flex-shrink-0 z-30 fixed inset-y-0 left-0 -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out md:static h-full shadow-2xl">
                 <!-- Tombol Close Mobile -->
                 <button onclick="toggleMobileSidebar()" class="md:hidden absolute top-4 right-4 w-8 h-8 rounded-lg bg-[#3d5c4c] flex items-center justify-center text-white text-xs z-40">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -180,6 +180,19 @@
 
     @if (!request()->is('/'))
         </div>
+    @endif
+
+    @php
+        $isAuthPage = in_array(request()->path(), [
+            'admin/login', 'admin/register', 'admin/register-success',
+            'warga/login', 'warga/register',
+            'otp', 'otp/request', 'otp/verify', 'otp/resend',
+            'forgot-password', 'account-type'
+        ]);
+    @endphp
+
+    @if (!$isAuthPage)
+        @include('components.footer')
     @endif
 
     @stack('scripts')
