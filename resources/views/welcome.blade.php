@@ -214,7 +214,7 @@
                                 {{ $report->location ?? 'Lokasi tidak dicantumkan' }}
                             </div>
                             <div class="flex items-center justify-between border-t border-[#2d4a3a]/40 pt-3">
-                                <span class="text-xs text-gray-500 capitalize">{{ $report->category ?? 'Umum' }}</span>
+                                <span class="text-xs text-gray-500 capitalize">{{ $report->category?->name ?? 'Umum' }}</span>
                                 <a href="#" class="text-xs text-[#8fd89b] hover:text-white font-medium">Detail</a>
                             </div>
                         </article>
