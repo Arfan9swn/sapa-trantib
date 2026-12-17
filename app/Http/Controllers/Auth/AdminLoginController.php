@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\SystemLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Carbon;
 
 class AdminLoginController extends Controller
 {
@@ -41,6 +43,16 @@ class AdminLoginController extends Controller
         $request->session()->put('auth_user_name', $user->username);
         $request->session()->put('auth_user_phone', $user->phone_number);
         $request->session()->regenerate();
+
+        $user->update(['last_seen_at' => Carbon::now()]);
+
+        SystemLog::record(
+            'login',
+            'users',
+            $user->user_id,
+            ['role' => $user->role, 'email' => $user->email],
+            $user->user_id
+        );
 
         return redirect()->intended(route('reports.admin'));
     }

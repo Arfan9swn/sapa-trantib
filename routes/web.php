@@ -12,6 +12,7 @@ use App\Http\Controllers\UserTagController;
 use App\Http\Controllers\OtpController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\StatRepsController;
+use App\Models\SystemLog;
 use App\Models\User;
 use App\Models\Reps;
 use App\Models\RepsComment;
@@ -106,12 +107,20 @@ Route::post('/otp/resend', function (Request $request) {
         ->whereNull('used_at')
         ->update(['used_at' => now()]);
 
-    OtpVerification::create([
+    $otp = OtpVerification::create([
         'email'      => $email,
         'otp_code'   => $otpCode,
         'expires_at' => $expiresAt,
         'created_at' => now(),
     ]);
+
+    SystemLog::record(
+        'otp_sent',
+        'otp_verifications',
+        $otp->otp_id,
+        ['email' => $email, 'resend' => true],
+        null
+    );
 
     try {
         Mail::to($email)->send(new OtpMail($email, $otpCode));
@@ -336,6 +345,9 @@ Route::prefix('rts')->name('rts.')->group(function () {
 });
 // ---------------------------------------------------------------------------
 Route::post('/logout', function (Request $request) {
+    $actorId = session('auth_user_id');
+    $actorRole = session('auth_user_role');
+
     auth()->logout();
     if (auth()->guard('web')->check()) {
         auth()->guard('web')->logout();
@@ -343,6 +355,14 @@ Route::post('/logout', function (Request $request) {
 
     session()->forget(['auth_user_id', 'auth_user_role', 'auth_user_name',
         'warga_user_id', 'warga_user_role', 'warga_user_name']);
+
+    SystemLog::record(
+        'logout',
+        'session',
+        null,
+        ['actor_user_id' => $actorId, 'actor_role' => $actorRole],
+        $actorId
+    );
 
     $request->session()->regenerateToken();
 
@@ -366,4 +386,14 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::apiResource('rep-media',     \App\Http\Controllers\RepsMediaController::class);
     Route::apiResource('rep-comments',  \App\Http\Controllers\RepsCommentController::class);
     Route::apiResource('rep-activity',  \App\Http\Controllers\RepsActivityController::class);
+});
+// ---------------------------------------------------------------------------
+// System logs — Super admin only
+// ---------------------------------------------------------------------------
+Route::middleware(['super_admin'])->group(function () {
+    Route::get('/admin/logs', [App\Http\Controllers\LogController::class, 'index'])
+        ->name('admin.logs.index');
+
+    Route::get('/admin/logs/dashboard', [App\Http\Controllers\LogDashboardController::class, 'index'])
+        ->name('admin.logs.dashboard');
 });

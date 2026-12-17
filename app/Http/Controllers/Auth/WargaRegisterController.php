@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\SystemLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -43,6 +44,14 @@ class WargaRegisterController extends Controller
             'password_hash'  => null,
             'role'           => 'warga',
         ]);
+
+        SystemLog::record(
+            'account_created',
+            'users',
+            $user->user_id,
+            ['role' => 'warga', 'phone_number' => $user->phone_number],
+            $user->user_id
+        );
 
         // Log the warga in via custom session (same keys as admin auth)
         $request->session()->put('auth_user_id', $user->user_id);
