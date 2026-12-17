@@ -35,15 +35,6 @@
                 </div>
             </div>
         </div>
-        <div id="mobileMenu" class="hidden md:hidden bg-[#1a3326] border-t border-[#2d4a3a] p-4 space-y-2">
-            <a href="{{ route('home') }}" class="block px-4 py-2 text-[#8fd89b] hover:text-white rounded-lg">Beranda</a>
-            <a href="#report" class="block px-4 py-2 text-white/80 hover:text-white rounded-lg">Laporkan Masalah</a>
-            <a href="#track" class="block px-4 py-2 text-white/80 hover:text-white rounded-lg">Pantau Laporan</a>
-            <a href="#about" class="block px-4 py-2 text-white/80 hover:text-white rounded-lg">Tentang</a>
-            <hr class="border-[#2d4a3a] my-2">
-            <a href="{{ route('warga.login') }}" class="block px-4 py-2 text-white/80 hover:text-white rounded-lg">Masuk</a>
-            <a href="{{ route('warga.register') }}" class="block px-4 py-2 bg-[#4a6a56] text-white text-center rounded-lg font-medium">Daftar</a>
-        </div>
     </header>
 
     <main>
@@ -284,12 +275,15 @@
              ========================================= -->
         <section id="cta" class="py-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="bg-[#4a6a56] rounded-2xl p-8 md:p-12 text-center shadow-xl shadow-[#4a6a56]/25">
+                <div class="bg-[#0d2418] rounded-2xl p-8 md:p-12 text-center border border-[#2d4a3a]">
                     <h2 class="text-3xl md:text-4xl font-serif font-bold text-white mb-4">Lapor Masalah di Wilayah Anda</h2>
-                    <p class="text-gray-200 text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
+                    <p class="text-gray-300 text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
                         Masukan Anda membantu memperbaiki lingkungan. Buat laporan sekarang dan pantau progresnya hingga selesai.
                     </p>
-                    <a href="#report" class="bg-white text-[#0d2418] font-bold px-8 py-3 rounded-xl hover:bg-gray-100 transition-colors inline-block">Buat Laporan Sekarang</a>
+                    <a href="#report" class="inline-flex items-center justify-center gap-2 bg-[#4a6a56] hover:bg-[#3d5c4c] text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-[#4a6a56]/30 transition-colors inline-block">
+                        Buat Laporan Sekarang
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </a>
                 </div>
             </div>
         </section>
