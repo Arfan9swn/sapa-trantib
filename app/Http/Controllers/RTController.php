@@ -44,7 +44,7 @@ class RTController extends Controller
     {
         $validated = $request->validate([
             "kelurahan_id" => ["required", "exists:kelurahans,kelurahan_id"],
-            "rt_number" => ["required", "string", "digits:3", "unique:rts,rt_number"],
+            "rt_number" => ["required", "string", "digits:3", "unique:rts,rt_number,,rt_id,kelurahan_id," . $request->input("kelurahan_id")],
             "head_name" => "required|string|max:50",
         ]);
 
@@ -71,7 +71,7 @@ class RTController extends Controller
     {
         $validated = $request->validate([
             "kelurahan_id" => ["required", "exists:kelurahans,kelurahan_id"],
-            "rt_number" => "required|string|max:10|unique:rts,rt_number," . $rt->rt_id,
+            "rt_number" => "required|string|max:10|unique:rts,rt_number," . $rt->rt_id . ",rt_id,kelurahan_id," . $request->input("kelurahan_id"),
             "head_name" => "required|string|max:50",
             "population" => "required|integer|min:0",
             "reports_reported" => "required|integer|min:0",

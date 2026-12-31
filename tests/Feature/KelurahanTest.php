@@ -283,6 +283,58 @@ it('warga dapat mengajukan laporan penduduk baru dengan kelurahan', function () 
         ->toBe($k->kelurahan_id);
 });
 
+it('dua kelurahan boleh masing-masing memiliki RT 001', function () {
+    $user = kelurahanSuperAdmin();
+    $k1 = makeKelurahan(['kode' => 'KL-AAA']);
+    $k2 = makeKelurahan(['kode' => 'KL-BBB']);
+
+    $this->withSession([
+        'auth_user_id'   => $user->user_id,
+        'auth_user_role' => 'super_admin',
+    ])->post(route('rts.store'), [
+        'kelurahan_id' => $k1->kelurahan_id,
+        'rt_number'    => '001',
+        'head_name'    => 'Kepala A',
+    ]);
+
+    $this->withSession([
+        'auth_user_id'   => $user->user_id,
+        'auth_user_role' => 'super_admin',
+    ])->post(route('rts.store'), [
+        'kelurahan_id' => $k2->kelurahan_id,
+        'rt_number'    => '001',
+        'head_name'    => 'Kepala B',
+    ]);
+
+    expect(\App\Models\RT::where('kelurahan_id', $k1->kelurahan_id)->where('rt_number', '001')->count())->toBe(1);
+    expect(\App\Models\RT::where('kelurahan_id', $k2->kelurahan_id)->where('rt_number', '001')->count())->toBe(1);
+});
+
+it('tidak boleh dua RT dengan nomor sama dalam satu kelurahan', function () {
+    $user = kelurahanSuperAdmin();
+    $k = makeKelurahan(['kode' => 'KL-CCC']);
+
+    $this->withSession([
+        'auth_user_id'   => $user->user_id,
+        'auth_user_role' => 'super_admin',
+    ])->post(route('rts.store'), [
+        'kelurahan_id' => $k->kelurahan_id,
+        'rt_number'    => '001',
+        'head_name'    => 'Kepala',
+    ]);
+
+    $response = $this->withSession([
+        'auth_user_id'   => $user->user_id,
+        'auth_user_role' => 'super_admin',
+    ])->post(route('rts.store'), [
+        'kelurahan_id' => $k->kelurahan_id,
+        'rt_number'    => '001',
+        'head_name'    => 'Kepala Lagi',
+    ]);
+
+    $response->assertSessionHasErrors('rt_number');
+});
+
 it('halaman statistik tetap bisa diakses tanpa filter kelurahan', function () {
     kelurahanSuperAdmin();
     makeKelurahan();
