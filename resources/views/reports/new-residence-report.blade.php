@@ -32,6 +32,19 @@
                     <textarea name="alamat" id="alamat" class="w-full px-4 py-3 bg-[#1a3326] border border-[#4a6a56] rounded-lg text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition-all" placeholder="Masukkan alamat lengkap..." rows="4" required></textarea>
                 </div>
 
+                <div class="mb-6">
+                    <label for="kelurahan_id" class="block text-white font-medium text-sm mb-2">Kelurahan</label>
+                    <select name="kelurahan_id" id="kelurahan_id" class="w-full px-4 py-3 bg-[#1a3326] border border-[#4a6a56] rounded-lg text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition-all" required>
+                        <option value="">Pilih Kelurahan...</option>
+                        @php
+                            $kelurahans = App\Models\Kelurahan::active()->orderBy('nama')->get();
+                        @endphp
+                        @foreach ($kelurahans as $kelurahan)
+                            <option value="{{ $kelurahan->kelurahan_id }}">{{ $kelurahan->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <button type="submit" class="w-full bg-emerald-600 text-white px-8 py-4 rounded-lg font-semibold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2">
                     Kirim Laporan
                 </button>

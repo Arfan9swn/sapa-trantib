@@ -22,6 +22,7 @@ use App\Models\Cat;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OtpMail;
 use App\Http\Controllers\RTController;
+use App\Http\Controllers\KelurahanController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -225,7 +226,7 @@ Route::get('/reports/admin', function (Request $request) {
     $subCategoryId = $request->query('sub_category_id');
     $search = $request->query('search');
 
-    $query = Reps::with('category', 'subCategory', 'comments', 'media');
+    $query = Reps::with('category', 'subCategory', 'kelurahan', 'comments', 'media');
 
     if ($status) {
         $query->where('status', $status);
@@ -342,6 +343,19 @@ Route::prefix('rts')->name('rts.')->group(function () {
     // Check RT number existence
     Route::get('/check-rt-number', [App\Http\Controllers\RTController::class, 'checkRtNumber'])->name('check-rt-number');
 });
+// ---------------------------------------------------------------------------
+// Kelurahan — Super admin only
+// ---------------------------------------------------------------------------
+Route::middleware(['super_admin'])->prefix('kelurahans')->name('kelurahans.')->group(function () {
+    Route::get('/', [KelurahanController::class, 'index'])->name('index');
+    Route::get('/create', [KelurahanController::class, 'create'])->name('create');
+    Route::post('/', [KelurahanController::class, 'store'])->name('store');
+    Route::get('/{kelurahan}', [KelurahanController::class, 'show'])->name('show');
+    Route::get('/{kelurahan}/edit', [KelurahanController::class, 'edit'])->name('edit');
+    Route::put('/{kelurahan}', [KelurahanController::class, 'update'])->name('update');
+    Route::delete('/{kelurahan}', [KelurahanController::class, 'destroy'])->name('destroy');
+});
+
 // ---------------------------------------------------------------------------
 Route::post('/logout', function (Request $request) {
     $actorId = session('auth_user_id');

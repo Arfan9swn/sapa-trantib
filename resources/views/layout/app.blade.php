@@ -82,6 +82,12 @@
                                  </div>
                                  Log Sistem
                              </a>
+                             <a href="{{ route('kelurahans.index') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-l-lg {{ request()->routeIs('kelurahans.*') ? 'active' : '' }}">
+                                 <div class="w-6 h-6 bg-[#3d5c4c] rounded-lg flex items-center justify-center flex-shrink-0">
+                                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                 </div>
+                                 Kelola Kelurahan
+                             </a>
                          @endif
 <a href="{{ route('peta.insiden') }}" class="sidebar-link flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-l-lg {{ request()->routeIs('peta.insiden') ? 'active' : '' }}"><div class="w-6 h-6 bg-[#3d5c4c] rounded-lg flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9 10l3 3m0 0l3-3m-3 3v-6"></path></svg></div>Peta Insiden</a>
                      @else

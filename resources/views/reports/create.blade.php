@@ -81,6 +81,17 @@
 
                 <div class="grid grid-cols-3 gap-4 mb-4">
                     <div>
+                        <label for="kelurahan_id" class="block text-white font-medium text-sm mb-2">Kelurahan</label>
+                        <select name="kelurahan_id" id="kelurahan_id" class="w-full px-4 py-3 bg-[#1a3326] border border-[#4a6a56] rounded-lg text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition-all" required onchange="filterRtByKelurahan()">
+                            <option value="">Pilih Kelurahan...</option>
+                            @foreach ($kelurahans as $kelurahan)
+                                <option value="{{ $kelurahan->kelurahan_id }}" {{ old('kelurahan_id') == $kelurahan->kelurahan_id ? 'selected' : '' }}>
+                                    {{ $kelurahan->nama }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
                         <label for="reporter_rt" class="block text-white font-medium text-sm mb-2">RT</label>
                         <select name="reporter_rt" id="reporter_rt" class="w-full px-4 py-3 bg-[#1a3326] border border-[#4a6a56] rounded-lg text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition-all" required>
                             <option value="">Pilih RT...</option>
@@ -88,7 +99,7 @@
                                 $rts = App\Models\RT::orderBy('rt_number')->get();
                             @endphp
                             @foreach ($rts as $rt)
-                                <option value="{{ $rt->rt_number }}" {{ old('reporter_rt') == $rt->rt_number ? 'selected' : '' }}>
+                                <option value="{{ $rt->rt_number }}" data-kelurahan="{{ $rt->kelurahan_id }}" {{ old('reporter_rt') == $rt->rt_number ? 'selected' : '' }}>
                                     {{ $rt->rt_number }} - Kepala: {{ $rt->head_name }}
                                 </option>
                             @endforeach
@@ -167,6 +178,30 @@
         const subCategorySelect = document.getElementById('sub_category_id');
         const imageInput = document.getElementById('image');
         const imageDropZone = document.getElementById('imageDropZone');
+
+        function filterRtByKelurahan() {
+            const kelurahanId = document.getElementById('kelurahan_id').value;
+            const rtSelect = document.getElementById('reporter_rt');
+            let currentValue = rtSelect.value;
+
+            Array.from(rtSelect.options).forEach(function(option) {
+                if (!option.value) {
+                    option.hidden = false;
+                    return;
+                }
+                const match = option.dataset.kelurahan && option.dataset.kelurahan === kelurahanId;
+                option.hidden = !match;
+                if (match && option.value === currentValue) option.selected = true;
+            });
+
+            if (currentValue && rtSelect.options[rtSelect.selectedIndex]?.hidden) {
+                rtSelect.value = '';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            filterRtByKelurahan();
+        });
 
         categorySelect.addEventListener('change', function() {
             const categoryId = this.value;

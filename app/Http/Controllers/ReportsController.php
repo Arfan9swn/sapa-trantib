@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cat;
+use App\Models\Kelurahan;
 use App\Models\NewResidenceReport;
 use App\Models\Reps;
 use App\Models\RepsMedia;
@@ -25,12 +26,13 @@ class ReportsController extends Controller
     public function create(Request $request)
     {
         $categories = Cat::all();
+        $kelurahans = Kelurahan::active()->orderBy('nama')->get();
         $categoryId = $request->query('category_id');
         $subCategories = $categoryId
             ? SubCat::where('category_id', $categoryId)->get()
             : collect();
 
-        return view('reports.create', compact('categories', 'subCategories', 'categoryId'));
+        return view('reports.create', compact('categories', 'subCategories', 'categoryId', 'kelurahans'));
     }
 
     /** Get subcategories for a category (AJAX). */
@@ -54,6 +56,8 @@ class ReportsController extends Controller
             'reporter_name' => 'required|string|max:100',
             'reporter_phone_number' => 'nullable|string|max:20',
             'reporter_location' => 'nullable|string|max:255',
+            'kelurahan_id'         => 'required|exists:kelurahans,kelurahan_id',
+
             'reporter_rt' => 'nullable|string|max:10',
             'latitude' => 'nullable|string',
             'longitude' => 'nullable|string',
@@ -112,6 +116,8 @@ class ReportsController extends Controller
             'reporter_name'          => 'required|string|max:100',
             'reporter_phone_number'  => 'nullable|string|max:20',
             'reporter_location'      => 'nullable|string|max:255',
+            'kelurahan_id'         => 'required|exists:kelurahans,kelurahan_id',
+
             'reporter_rt'            => 'nullable|string|max:10',
             'latitude'               => 'nullable|string',
             'longitude'              => 'nullable|string',
@@ -173,12 +179,13 @@ class ReportsController extends Controller
     public function wargaCreate(Request $request)
     {
         $categories = Cat::all();
+        $kelurahans = Kelurahan::active()->orderBy('nama')->get();
         $categoryId = $request->query('category_id');
         $subCategories = $categoryId
             ? SubCat::where('category_id', $categoryId)->get()
             : collect();
 
-        return view('reports.create', compact('categories', 'subCategories', 'categoryId'));
+        return view('reports.create', compact('categories', 'subCategories', 'categoryId', 'kelurahans'));
     }
 
     /** Show new residence report creation form. */
@@ -195,6 +202,7 @@ class ReportsController extends Controller
             'nama'           => 'required|string|max:100',
             'nomor_telepon'  => 'required|string|max:20',
             'alamat'         => 'required|string|max:255',
+            'kelurahan_id'     => 'required|exists:kelurahans,kelurahan_id',
         ]);
 
         try {
@@ -204,6 +212,7 @@ class ReportsController extends Controller
                 'nama'           => $validated['nama'],
                 'nomor_telepon'  => $validated['nomor_telepon'],
                 'alamat'         => $validated['alamat'],
+                'kelurahan_id'     => $validated['kelurahan_id'],
                 'status'         => 'pending',
             ]);
 
@@ -232,7 +241,7 @@ class ReportsController extends Controller
         $userRole = session('auth_user_role') ?? '';
         $isAdmin = in_array(strtolower($userRole), ['admin', 'super_admin']);
 
-        $query = NewResidenceReport::with('user');
+        $query = NewResidenceReport::with('user', 'kelurahan');
 
         // Warga users see only their own reports
         if (!$isAdmin) {

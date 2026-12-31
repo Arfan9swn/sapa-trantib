@@ -21,13 +21,13 @@ class Reps extends Model
     #[Fillable([
         'reference_code', 'title', 'description', 'category_id', 'sub_category_id',
         'status', 'reporter_name', 'reporter_phone_number', 'reporter_location',
-        'reporter_rt', 'latitude', 'longitude', 'boosts', 'assigned_to',
+        'reporter_rt', 'kelurahan_id', 'latitude', 'longitude', 'boosts', 'assigned_to',
         'submitted_at', 'resolved_at', 'resolution_note',
     ])]
     protected $fillable = [
         'reference_code', 'title', 'description', 'category_id', 'sub_category_id',
         'status', 'reporter_name', 'reporter_phone_number', 'reporter_location',
-        'reporter_rt', 'latitude', 'longitude', 'boosts', 'assigned_to',
+        'reporter_rt', 'kelurahan_id', 'latitude', 'longitude', 'boosts', 'assigned_to',
         'submitted_at', 'resolved_at', 'resolution_note',
     ];
 
@@ -58,6 +58,11 @@ class Reps extends Model
     public function assignedUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to', 'user_id');
+    }
+
+    public function kelurahan(): BelongsTo
+    {
+        return $this->belongsTo(Kelurahan::class, 'kelurahan_id', 'kelurahan_id');
     }
 
     public function media(): HasMany
