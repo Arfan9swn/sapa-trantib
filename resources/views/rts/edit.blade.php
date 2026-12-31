@@ -13,6 +13,21 @@
                 @csrf
                 @method('PUT')
                 
+                <div class="mb-4">
+                    <label for="kelurahan_id" class="block text-white font-medium text-sm mb-2">Kelurahan</label>
+                    <select name="kelurahan_id" id="kelurahan_id" class="w-full px-4 py-3 bg-[#1a3326] border border-[#4a6a56] rounded-lg text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition-all" required>
+                        <option value="">Pilih Kelurahan...</option>
+                        @php
+                            $kelurahans = App\Models\Kelurahan::active()->orderBy('nama')->get();
+                        @endphp
+                        @foreach ($kelurahans as $kelurahan)
+                            <option value="{{ $kelurahan->kelurahan_id }}" {{ old('kelurahan_id', $rt->kelurahan_id) == $kelurahan->kelurahan_id ? 'selected' : '' }}>
+                                {{ $kelurahan->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <div class="grid grid-cols-2 gap-4 mb-4">
                     <div>
                         <label for="rt_number" class="block text-white font-medium text-sm mb-2">No. RT</label>

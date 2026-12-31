@@ -8,10 +8,18 @@ use Illuminate\Http\Request;
 class RTController extends Controller
 {
     /** Display a listing of the resources. */
-    public function index()
+    public function index(Request $request)
     {
-        $rts = RT::latest()->get();
-        return view("rts.index", compact("rts"));
+        $query = RT::with('kelurahan')->orderBy('rt_number');
+
+        if ($request->filled('kelurahan_id')) {
+            $query->where('kelurahan_id', $request->kelurahan_id);
+        }
+
+        $rts = $query->paginate(15)->withQueryString();
+        $kelurahans = \App\Models\Kelurahan::active()->orderBy('nama')->get();
+
+        return view("rts.index", compact("rts", "kelurahans", "request"));
     }
 
     /** Show the form for creating a new resource. */
@@ -24,6 +32,7 @@ class RTController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            "kelurahan_id" => ["required", "exists:kelurahans,kelurahan_id"],
             "rt_number" => ["required", "string", "digits:3", "unique:rts,rt_number"],
             "head_name" => "required|string|max:50",
         ]);
@@ -50,6 +59,7 @@ class RTController extends Controller
     public function update(Request $request, RT $rt)
     {
         $validated = $request->validate([
+            "kelurahan_id" => ["required", "exists:kelurahans,kelurahan_id"],
             "rt_number" => "required|string|max:10|unique:rts,rt_number," . $rt->rt_id,
             "head_name" => "required|string|max:50",
             "population" => "required|integer|min:0",
