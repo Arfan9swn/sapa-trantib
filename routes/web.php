@@ -330,6 +330,7 @@ Route::delete('/warga/reports/new-residence/{id}', [App\Http\Controllers\Reports
 Route::get('/warga/reports/create/new-residence', [App\Http\Controllers\ReportsController::class, 'newResidenceCreate'])->name('warga.reports.create.new-residence');
 Route::post('/warga/reports/new-residence', [App\Http\Controllers\ReportsController::class, 'newResidenceStore'])->name('warga.reports.store.new-residence');
 Route::get('/api/subcategories', [App\Http\Controllers\ReportsController::class, 'getSubCategories'])->name('api.subcategories');
+Route::get('/api/rts', [App\Http\Controllers\RTController::class, 'getRts'])->name('api.rts');
 
 // ---------------------------------------------------------------------------
 Route::prefix('rts')->name('rts.')->group(function () {

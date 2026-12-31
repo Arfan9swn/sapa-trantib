@@ -13,6 +13,19 @@
                 @csrf
                 
                 <div class="mb-4">
+                    <label for="kelurahan_id" class="block text-white font-medium text-sm mb-2">Kelurahan</label>
+                    <select name="kelurahan_id" id="kelurahan_id" class="w-full px-4 py-3 bg-[#1a3326] border border-[#4a6a56] rounded-lg text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition-all" required>
+                        <option value="">Pilih Kelurahan...</option>
+                        @php
+                            $kelurahans = App\Models\Kelurahan::active()->orderBy('nama')->get();
+                        @endphp
+                        @foreach ($kelurahans as $kelurahan)
+                            <option value="{{ $kelurahan->kelurahan_id }}">{{ $kelurahan->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="mb-4">
                     <label for="head_name" class="block text-white font-medium text-sm mb-2">Kepala RT</label>
                     <input type="text" name="head_name" id="head_name" class="w-full px-4 py-3 bg-[#1a3326] border border-[#4a6a56] rounded-lg text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition-all" placeholder="Nama kepala RT" required>
                 </div>

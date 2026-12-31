@@ -22,6 +22,17 @@ class RTController extends Controller
         return view("rts.index", compact("rts", "kelurahans", "request"));
     }
 
+    /** Get RTs for a kelurahan (AJAX). */
+    public function getRts(Request $request)
+    {
+        $kelurahanId = $request->query('kelurahan_id');
+        $rts = RT::where('kelurahan_id', $kelurahanId)
+            ->orderBy('rt_number')
+            ->get();
+
+        return response()->json($rts);
+    }
+
     /** Show the form for creating a new resource. */
     public function create()
     {

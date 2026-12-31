@@ -95,15 +95,8 @@
                         <label for="reporter_rt" class="block text-white font-medium text-sm mb-2">RT</label>
                         <select name="reporter_rt" id="reporter_rt" class="w-full px-4 py-3 bg-[#1a3326] border border-[#4a6a56] rounded-lg text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition-all" required>
                             <option value="">Pilih RT...</option>
-                            @php
-                                $rts = App\Models\RT::orderBy('rt_number')->get();
-                            @endphp
-                            @foreach ($rts as $rt)
-                                <option value="{{ $rt->rt_number }}" data-kelurahan="{{ $rt->kelurahan_id }}" {{ old('reporter_rt') == $rt->rt_number ? 'selected' : '' }}>
-                                    {{ $rt->rt_number }} - Kepala: {{ $rt->head_name }}
-                                </option>
-                            @endforeach
                         </select>
+                        <p class="text-white/60 text-xs mt-1">Pilih kelurahan terlebih dahulu untuk melihat RT-nya.</p>
                     </div>
                     <div>
                         <label for="category_id" class="block text-white font-medium text-sm mb-2">Kategori</label>
@@ -179,29 +172,42 @@
         const imageInput = document.getElementById('image');
         const imageDropZone = document.getElementById('imageDropZone');
 
-        function filterRtByKelurahan() {
+        function loadRtByKelurahan() {
             const kelurahanId = document.getElementById('kelurahan_id').value;
             const rtSelect = document.getElementById('reporter_rt');
-            let currentValue = rtSelect.value;
 
-            Array.from(rtSelect.options).forEach(function(option) {
-                if (!option.value) {
-                    option.hidden = false;
-                    return;
-                }
-                const match = option.dataset.kelurahan && option.dataset.kelurahan === kelurahanId;
-                option.hidden = !match;
-                if (match && option.value === currentValue) option.selected = true;
-            });
+            rtSelect.innerHTML = '<option value="">Memuat RT...</option>';
+            rtSelect.disabled = true;
 
-            if (currentValue && rtSelect.options[rtSelect.selectedIndex]?.hidden) {
-                rtSelect.value = '';
+            if (!kelurahanId) {
+                rtSelect.innerHTML = '<option value="">Pilih RT...</option>';
+                rtSelect.disabled = false;
+                return;
             }
-        }
 
-        document.addEventListener('DOMContentLoaded', function() {
-            filterRtByKelurahan();
-        });
+            fetch('{{ route('api.rts') }}?kelurahan_id=' + kelurahanId)
+                .then(response => response.json())
+                .then(data => {
+                    rtSelect.innerHTML = '<option value="">Pilih RT...</option>';
+                    if (!Array.isArray(data) || data.length === 0) {
+                        rtSelect.innerHTML = '<option value="">Tidak ada RT di kelurahan ini</option>';
+                        rtSelect.disabled = false;
+                        return;
+                    }
+                    data.forEach(function(rt) {
+                        const option = document.createElement('option');
+                        option.value = rt.rt_number;
+                        option.textContent = rt.rt_number + ' - Kepala: ' + rt.head_name;
+                        rtSelect.appendChild(option);
+                    });
+                    rtSelect.disabled = false;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    rtSelect.innerHTML = '<option value="">Gagal memuat RT</option>';
+                    rtSelect.disabled = false;
+                });
+        }
 
         categorySelect.addEventListener('change', function() {
             const categoryId = this.value;
