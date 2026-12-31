@@ -172,43 +172,6 @@
         const imageInput = document.getElementById('image');
         const imageDropZone = document.getElementById('imageDropZone');
 
-        function loadRtByKelurahan() {
-            const kelurahanId = document.getElementById('kelurahan_id').value;
-            const rtSelect = document.getElementById('reporter_rt');
-
-            rtSelect.innerHTML = '<option value="">Memuat RT...</option>';
-            rtSelect.disabled = true;
-
-            if (!kelurahanId) {
-                rtSelect.innerHTML = '<option value="">Pilih RT...</option>';
-                rtSelect.disabled = false;
-                return;
-            }
-
-            fetch('{{ route('api.rts') }}?kelurahan_id=' + kelurahanId)
-                .then(response => response.json())
-                .then(data => {
-                    rtSelect.innerHTML = '<option value="">Pilih RT...</option>';
-                    if (!Array.isArray(data) || data.length === 0) {
-                        rtSelect.innerHTML = '<option value="">Tidak ada RT di kelurahan ini</option>';
-                        rtSelect.disabled = false;
-                        return;
-                    }
-                    data.forEach(function(rt) {
-                        const option = document.createElement('option');
-                        option.value = rt.rt_number;
-                        option.textContent = rt.rt_number + ' - Kepala: ' + rt.head_name;
-                        rtSelect.appendChild(option);
-                    });
-                    rtSelect.disabled = false;
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    rtSelect.innerHTML = '<option value="">Gagal memuat RT</option>';
-                    rtSelect.disabled = false;
-                });
-        }
-
         categorySelect.addEventListener('change', function() {
             const categoryId = this.value;
 
@@ -321,6 +284,42 @@
             closeGpsModal();
         }
     });
-</script>
+
+window.loadRtByKelurahan = function loadRtByKelurahan() {
+    const kelurahanId = document.getElementById('kelurahan_id').value;
+    const rtSelect = document.getElementById('reporter_rt');
+
+    rtSelect.innerHTML = '<option value="">Memuat RT...</option>';
+    rtSelect.disabled = true;
+
+    if (!kelurahanId) {
+        rtSelect.innerHTML = '<option value="">Pilih RT...</option>';
+        rtSelect.disabled = false;
+        return;
+    }
+
+    fetch('{{ route('api.rts') }}?kelurahan_id=' + kelurahanId)
+        .then(response => response.json())
+        .then(data => {
+            rtSelect.innerHTML = '<option value="">Pilih RT...</option>';
+            if (!Array.isArray(data) || data.length === 0) {
+                rtSelect.innerHTML = '<option value="">Tidak ada RT di kelurahan ini</option>';
+                rtSelect.disabled = false;
+                return;
+            }
+            data.forEach(function(rt) {
+                const option = document.createElement('option');
+                option.value = rt.rt_number;
+                option.textContent = rt.rt_number + ' - Kepala: ' + rt.head_name;
+                rtSelect.appendChild(option);
+            });
+            rtSelect.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            rtSelect.innerHTML = '<option value="">Gagal memuat RT</option>';
+            rtSelect.disabled = false;
+        });
+};</script>
 @endpush
 @endsection
