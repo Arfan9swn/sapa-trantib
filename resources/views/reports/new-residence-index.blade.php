@@ -48,6 +48,10 @@
                                     <div class="text-white text-xs font-medium uppercase tracking-wider mb-1">Nomor Telepon</div>
                                     <div class="text-white">{{ $report->nomor_telepon }}</div>
                                 </div>
+                                <div>
+                                    <div class="text-white text-xs font-medium uppercase tracking-wider mb-1">Kelurahan</div>
+                                    <div class="text-white">{{ optional($report->kelurahan)->nama ?? '—' }}</div>
+                                </div>
                                 <div class="md:col-span-2">
                                     <div class="text-white text-xs font-medium uppercase tracking-wider mb-1">Alamat</div>
                                     <div class="text-white line-clamp-2">{{ $report->alamat }}</div>

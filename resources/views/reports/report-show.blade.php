@@ -92,6 +92,9 @@
                 <div class="flex items-center mb-1">
                     <span class="text-m font-medium text-white">RT {{ $report->reporter_rt }}</span>
                 </div>
+                <div class="flex items-center mb-1">
+                    <span class="text-m font-medium text-white">Kelurahan {{ $report->kelurahan->nama ?? '—' }}</span>
+                </div>
             </div>
 
             <!-- Reporter Info -->

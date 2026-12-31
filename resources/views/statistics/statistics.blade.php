@@ -20,10 +20,10 @@
                     Ringkasan insiden per RT dan per hari dalam bulan yang dipilih.
                 </p>
             </div>
-            <div class="flex items-center gap-3">
-                <span class="text-sm text-[#8fd89b]/70 whitespace-nowrap">Pilih bulan:</span>
-                <form method="GET" action="{{ route('statistics') }}" class="flex items-center gap-2">
+                        <div class="flex items-center gap-3">
+                <form method="GET" action="{{ route('statistics') }}" class="flex items-center gap-2 flex-wrap">
                     @csrf
+                    <span class="text-sm text-[#8fd89b]/70 whitespace-nowrap">Bulan:</span>
                     <select name="month" id="monthSelect" class="px-3 py-2 rounded-xl bg-[#3d5c4c] border border-[#4a6a56] text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors">
                         @if ($availableMonths->isEmpty())
                             <option value="" disabled>Belum ada data</option>
@@ -39,9 +39,19 @@
                             @endforeach
                         @endif
                     </select>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500 transition-colors">
-                        Tampilkan
-                    </button>
+                    <span class="text-sm text-[#8fd89b]/70 whitespace-nowrap">Kelurahan:</span>
+                    <select name="kelurahan_id" id="kelurahanSelect" class="px-3 py-2 rounded-xl bg-[#3d5c4c] border border-[#4a6a56] text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors">
+                        <option value="" {{ !$selectedKelurahan ? 'selected' : '' }}>Semua Kelurahan</option>
+                        @foreach ($kelurahans as $kelurahan)
+                            <option value="{{ $kelurahan->kelurahan_id }}" {{ $selectedKelurahan == $kelurahan->kelurahan_id ? 'selected' : '' }}>
+                                {{ $kelurahan->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500 transition-colors whitespace-nowrap">Tampilkan</button>
+                    @if (request()->filled('month') || request()->filled('kelurahan_id'))
+                        <a href="{{ route('statistics') }}" class="px-4 py-2 rounded-xl bg-[#a63d3d] text-white text-sm font-semibold hover:bg-[#8f3333] transition-colors whitespace-nowrap">Reset</a>
+                    @endif
                 </form>
             </div>
         </div>

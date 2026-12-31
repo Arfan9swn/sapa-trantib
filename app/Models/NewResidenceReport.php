@@ -18,10 +18,10 @@ class NewResidenceReport extends Model
     public $timestamps = true;
 
     #[Fillable([
-        'user_id', 'nik', 'nama', 'nomor_telepon', 'alamat', 'status',
+        'user_id', 'nik', 'nama', 'nomor_telepon', 'alamat', 'kelurahan_id', 'status',
     ])]
     protected $fillable = [
-        'user_id', 'nik', 'nama', 'nomor_telepon', 'alamat', 'status',
+        'user_id', 'nik', 'nama', 'nomor_telepon', 'alamat', 'kelurahan_id', 'status',
     ];
 
     protected function casts(): array
@@ -36,5 +36,10 @@ class NewResidenceReport extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'user_id');
+    }
+
+    public function kelurahan(): BelongsTo
+    {
+        return $this->belongsTo(Kelurahan::class, 'kelurahan_id', 'kelurahan_id');
     }
 }

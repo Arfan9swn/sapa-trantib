@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Reps;
 use App\Models\Cat;
+use App\Models\Kelurahan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,12 +22,24 @@ class StatRepsController extends Controller
     public function index(Request $request)
     {
         $categories = Cat::orderBy('name')->get();
+        $kelurahans = Kelurahan::orderBy('nama')->get();
+
+        // Filter kelurahan (opsional). Semua kelurahan dapat dipilih, tidak terbatas pada kelurahan pelapor.
+        $selectedKelurahan = $request->input('kelurahan_id');
+
+        // Base queries, difilter per kelurahan saat dipilih.
+        $monthBase = Reps::query();
+        $rtBase = Reps::query();
+        if ($selectedKelurahan) {
+            $monthBase->where('kelurahan_id', $selectedKelurahan);
+            $rtBase->where('kelurahan_id', $selectedKelurahan);
+        }
 
         // Bulan-bulan yang memiliki minimal satu laporan (hanya yang tersedia).
-        $availableMonths = Reps::selectRaw('DATE_FORMAT(submitted_at, "%Y-%m") as month')
+        $availableMonths = $monthBase->selectRaw('DATE_FORMAT(submitted_at, "%Y-%m") as month')
             ->whereNotNull('submitted_at')
-            ->groupBy('month')
-            ->orderByDesc('month')
+            ->groupByRaw('DATE_FORMAT(submitted_at, "%Y-%m")')
+            ->orderByDesc(DB::raw('DATE_FORMAT(submitted_at, "%Y-%m")'))
             ->pluck('month');
 
         $selectedMonth = $request->input('month', $availableMonths->first() ?? null);
@@ -37,7 +50,7 @@ class StatRepsController extends Controller
         $rtTotal = 0;
 
         if ($selectedMonth) {
-            $rtIncidents = Reps::join('rts', 'rts.rt_number', '=', 'reports.reporter_rt')
+            $rtIncidents = $rtBase->join('rts', 'rts.rt_number', '=', 'reports.reporter_rt')
                 ->select('rts.rt_number', 'rts.head_name', DB::raw('COUNT(*) as total'))
                 ->whereRaw("DATE_FORMAT(reports.submitted_at, '%Y-%m') = ?", [$selectedMonth])
                 ->groupBy('rts.rt_number', 'rts.head_name')
@@ -59,7 +72,7 @@ class StatRepsController extends Controller
             $start = Carbon::parse($selectedMonth . '-01')->startOfMonth();
             $end = clone $start->endOfMonth();
 
-            $reportsPerDay = Reps::selectRaw('DATE(submitted_at) as date, COUNT(*) as total')
+            $reportsPerDay = $monthBase->selectRaw('DATE(submitted_at) as date, COUNT(*) as total')
                 ->whereBetween('submitted_at', [$start, $end])
                 ->groupBy('date')
                 ->orderBy('date', 'asc')
@@ -76,7 +89,7 @@ class StatRepsController extends Controller
             }
         }
 
-        $totalReports = Reps::count();
+        $totalReports = $selectedKelurahan ? $monthBase->count() : Reps::count();
 
         return view('statistics.statistics', compact(
             'totalReports',
@@ -88,6 +101,8 @@ class StatRepsController extends Controller
             'dates',
             'lineData',
             'categories',
+            'kelurahans',
+            'selectedKelurahan',
         ));
     }
 }

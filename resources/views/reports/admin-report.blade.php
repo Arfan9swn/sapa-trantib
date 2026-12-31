@@ -71,6 +71,10 @@
                             <div class="flex items-center gap-2 mb-4 text-sm text-white/70 mt-2">
                                 <span>{{ \Illuminate\Support\Carbon::parse($report->submitted_at)->format('d F Y H:i') }}</span>
                             </div>
+                            <div class="flex items-center gap-2 mb-4 text-sm text-white/70">
+                                <span class="font-medium">Kelurahan:</span>
+                                <span>{{ $report->kelurahan ? $report->kelurahan->nama : '—' }}</span>
+                            </div>
 
                             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                                 <div class="flex gap-4">

@@ -25,6 +25,22 @@
         </div>
         @endif
 
+        <!-- Filter by Kelurahan -->
+        <form method="GET" class="mb-6 flex gap-2 max-w-md">
+            <select name="kelurahan_id" class="w-full px-4 py-3 bg-[#1a3326] border border-[#4a6a56] rounded-lg text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition-all">
+                <option value="" {{ $request->kelurahan_id == '' ? 'selected' : '' }}>Semua Kelurahan</option>
+                @foreach ($kelurahans as $kelurahan)
+                    <option value="{{ $kelurahan->kelurahan_id }}" {{ $request->kelurahan_id == $kelurahan->kelurahan_id ? 'selected' : '' }}>
+                        {{ $kelurahan->nama }}
+                    </option>
+                @endforeach
+            </select>
+            <button type="submit" class="px-6 py-3 bg-[#3d5c4c] hover:bg-[#4a6a56] text-white rounded-lg font-medium transition-colors">Filter</button>
+            @if ($request->filled('kelurahan_id'))
+                <a href="{{ route('rts.index') }}" class="px-6 py-3 bg-[#a63d3d] hover:bg-[#8f3333] text-white rounded-lg font-medium transition-colors">Reset</a>
+            @endif
+        </form>
+
     @if($rts->isEmpty())
     <div class="bg-[#3d5c4c] rounded-2xl p-12 text-center border border-[#4a6a56]">
         <p class="text-white/50 text-lg">Belum ada RT. Buat RT pertama Anda.</p>
@@ -46,7 +62,10 @@
                 </div>
             </div>
             
-            <p class="text-white/60 text-sm mb-6">Kepala RT: {{ $rt->head_name }}</p>
+            <p class="text-white/60 text-sm mb-6">
+                Kepala RT: {{ $rt->head_name }} &nbsp;|&nbsp;
+                Kelurahan: {{ $rt->kelurahan ? $rt->kelurahan->nama : '—' }}
+            </p>
             
             <div class="flex gap-2">
                 <a href="{{ route('rts.edit', $rt->rt_id) }}"
