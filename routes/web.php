@@ -19,6 +19,7 @@ use App\Models\Reps;
 use App\Models\RepsComment;
 use App\Models\OtpVerification;
 use App\Models\Cat;
+use App\Models\Kelurahan;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OtpMail;
 use App\Http\Controllers\RTController;
@@ -209,13 +210,19 @@ Route::get('/reports', function (Request $request) {
         $query->where('sub_category_id', $request->sub_category_id);
     }
 
+    // Kelulahan filter
+    if ($request->filled('kelurahan_id')) {
+        $query->where('kelurahan_id', $request->kelurahan_id);
+    }
+
     $reports = $query->latest()->paginate(15)->withQueryString();
     $categories = App\Models\Cat::all();
     $subCategories = $request->filled('category_id')
         ? App\Models\SubCat::where('category_id', $request->category_id)->get()
         : collect();
+    $kelurahans = Kelurahan::orderBy('nama')->get();
 
-    return view('reports.report-index', compact('reports', 'request', 'categories', 'subCategories'));
+    return view('reports.report-index', compact('reports', 'request', 'categories', 'subCategories', 'kelurahans'));
 })->name('reports.index');
 
 Route::get('/reports/create', [App\Http\Controllers\ReportsController::class, 'create'])->name('reports.create');

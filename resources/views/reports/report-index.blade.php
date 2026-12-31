@@ -46,6 +46,14 @@
                     </select>
                 </div>
                 <div class="flex-1 sm:flex-1">
+                    <select name="kelurahan_id" class="block w-full rounded-xl bg-[#3d5c4c] hover:bg-[#4a6a56] px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all appearance-none">
+                        <option value="" {{ $request->kelurahan_id == '' ? 'selected' : '' }}>Semua Kelulahan</option>
+                        @foreach ($kelurahans as $kelurahan)
+                            <option value="{{ $kelurahan->kelurahan_id }}" {{ $request->kelurahan_id == $kelurahan->kelurahan_id ? 'selected' : '' }}>{{ $kelurahan->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="flex-1 sm:flex-1">
                     <input type="text" name="search" placeholder="Cari laporan..." class="block w-full rounded-xl bg-[#3d5c4c] hover:bg-[#4a6a56]  px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all appearance-none" value="{{ $request->search ?? '' }}">
                 </div>
                 <button type="submit" class="bg-[#3d5c4c] hover:bg-[#4a6a56] text-white px-3 py-2 rounded-xl font-medium transition-colors border border-[#4a6a56]">Filter</button>

@@ -325,7 +325,7 @@ class ReportsController extends Controller
     {
         $reports = Reps::whereNotNull('latitude')
             ->whereNotNull('longitude')
-            ->with('category', 'subCategory')
+            ->with('category', 'subCategory', 'kelurahan')
             ->get();
 
         return view('reports.peta-insiden', compact('reports'));

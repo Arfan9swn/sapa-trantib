@@ -85,6 +85,7 @@
                 '<span style="display: inline-block; padding: 2px 8px; border-radius: 12px; background: ' + statusColor + '; color: #fff; font-size: 0.75rem; font-weight: 600;">' + (report.status || '-') + '</span>' +
                 (report.category ? '<br><strong>Kategori:</strong> ' + report.category.name : '') +
                 (report.sub_category ? '<br><strong>Subkategori:</strong> ' + report.sub_category.name : '') +
+                (report.kelurahan ? '<br><strong>Kelulahan:</strong> ' + report.kelurahan.nama : '') +
                 '</div>';
 
             marker.bindPopup(popupContent);
